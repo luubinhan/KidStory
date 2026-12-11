@@ -50,6 +50,13 @@ export const gamesV2 = [
     diamondReward: 10,
     thumbnailSrc: "https://luubinhan.github.io/KidStory/images/cover-pacman.jpg",
   },
+  {
+    id: "team-tiles",
+    name: "Team Tiles",
+    path: "/games-v2/team-tiles",
+    coinReward: 0,
+    diamondReward: 0,
+  },
 ] as const satisfies readonly GameV2[];
 
 export function getGameV2(id: string): GameV2 | undefined {

@@ -24,6 +24,7 @@ import MatchingPairsGamePage from "./pages/MatchingPairsGamePage";
 import PicturePuzzleGamePage from "./pages/PicturePuzzleGamePage";
 import CaroGamePage from "./pages/CaroGamePage";
 import CraneGamePage from "./pages/CraneGamePage";
+import TeamTilesGamePage from "./pages/TeamTilesGamePage";
 
 const routerBasename = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -53,6 +54,7 @@ export default function App() {
             <Route path="/games-v2/picture-puzzle" element={<PicturePuzzleGamePage />} />
             <Route path="/games-v2/caro" element={<CaroGamePage />} />
             <Route path="/games-v2/crane" element={<CraneGamePage />} />
+            <Route path="/games-v2/team-tiles" element={<TeamTilesGamePage />} />
             <Route path="/book/:id" element={<BookDetailPage />} />
           </Routes>
           <CourseFeedbackFab />
