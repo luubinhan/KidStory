@@ -51,6 +51,7 @@ export default function TeamTilesGamePage() {
             scores={session.scores}
             currentTeamIndex={session.currentTeamIndex}
             onAdjust={session.adjustScore}
+            disabled={session.phase !== "board"}
           />
         </>
       ) : null}

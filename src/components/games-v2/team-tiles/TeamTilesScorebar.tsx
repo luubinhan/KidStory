@@ -4,12 +4,14 @@ type TeamTilesScorebarProps = {
   scores: [number, number];
   currentTeamIndex: 0 | 1;
   onAdjust: (teamIndex: 0 | 1, delta: 1 | -1) => void;
+  disabled?: boolean;
 };
 
 export function TeamTilesScorebar({
   scores,
   currentTeamIndex,
   onAdjust,
+  disabled = false,
 }: TeamTilesScorebarProps) {
   return (
     <div className="fixed inset-x-0 bottom-20 z-20 px-3">
@@ -38,9 +40,10 @@ export function TeamTilesScorebar({
                   <button
                     key={delta}
                     type="button"
+                    disabled={disabled}
                     onClick={() => onAdjust(teamIndex, delta)}
                     aria-label={`${delta < 0 ? "Subtract" : "Add"} one point for Team ${teamIndex + 1}`}
-                    className="size-8 rounded-lg border border-slate-200 bg-white text-lg font-bold text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+                    className="size-8 rounded-lg border border-slate-200 bg-white text-lg font-bold text-slate-700 hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {delta < 0 ? "−" : "+"}
                   </button>

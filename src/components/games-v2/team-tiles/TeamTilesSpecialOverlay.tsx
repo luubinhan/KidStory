@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { TeamTilesSpecialDef } from "../../../types/teamTiles";
 
 type TeamTilesSpecialOverlayProps = {
@@ -41,12 +42,18 @@ export function TeamTilesSpecialOverlay({
   currentTeamIndex,
   onDismiss,
 }: TeamTilesSpecialOverlayProps) {
+  const dismissButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    dismissButtonRef.current?.focus();
+  }, []);
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="team-tiles-special"
-      className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[1100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
     >
       <div className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl">
         <p className="text-sm font-bold uppercase tracking-widest text-orange-600">
@@ -59,9 +66,9 @@ export function TeamTilesSpecialOverlay({
           {specialMessage(special, currentTeamIndex)}
         </h2>
         <button
+          ref={dismissButtonRef}
           type="button"
           onClick={onDismiss}
-          autoFocus
           className="mt-6 rounded-xl bg-orange-500 px-6 py-2.5 text-sm font-bold text-white hover:bg-orange-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
         >
           OK
