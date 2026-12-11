@@ -89,12 +89,10 @@ export function useTeamTilesSession(): {
   ): TeamTilesActiveGame => values;
 
   const setPrefs = (patch: Partial<TeamTilesPrefs>) => {
-    setPrefsState((previous) => {
-      const next = { ...previous, ...patch };
-      prefsRef.current = next;
-      persist({ prefs: next, activeGame: resumableRef.current });
-      return next;
-    });
+    const next = { ...prefsRef.current, ...patch };
+    prefsRef.current = next;
+    setPrefsState(next);
+    persist({ prefs: next, activeGame: resumableRef.current });
   };
 
   const startNewGame = () => {

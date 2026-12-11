@@ -33,6 +33,16 @@ const blob: TeamTilesStorageBlob = {
 saveTeamTilesStorage(blob, mem);
 assert.deepEqual(loadTeamTilesStorage(mem), blob);
 
+const keptPrefs = { ...DEFAULT_TEAM_TILES_PREFS, boardSize: 24 as const };
+mem.setItem(TEAM_TILES_STORAGE_KEY, JSON.stringify({
+  prefs: keptPrefs,
+  activeGame: {},
+}));
+assert.deepEqual(loadTeamTilesStorage(mem), {
+  prefs: keptPrefs,
+  activeGame: null,
+});
+
 mem.setItem(TEAM_TILES_STORAGE_KEY, "{not-json");
 assert.deepEqual(loadTeamTilesStorage(mem), {
   prefs: DEFAULT_TEAM_TILES_PREFS,
