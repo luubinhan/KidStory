@@ -92,10 +92,7 @@ export function useTeamTilesSession(): {
     setPrefsState((previous) => {
       const next = { ...previous, ...patch };
       prefsRef.current = next;
-      const activeGame = resumableRef.current
-        ? { ...resumableRef.current, prefs: next }
-        : null;
-      persist({ prefs: next, activeGame });
+      persist({ prefs: next, activeGame: resumableRef.current });
       return next;
     });
   };
