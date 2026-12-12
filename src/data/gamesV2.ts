@@ -56,6 +56,7 @@ export const gamesV2 = [
     path: "/games-v2/team-tiles",
     coinReward: 0,
     diamondReward: 0,
+    thumbnailSrc: "https://luubinhan.github.io/KidStory/images/team-tiles-cover.jpg",
   },
 ] as const satisfies readonly GameV2[];
 
