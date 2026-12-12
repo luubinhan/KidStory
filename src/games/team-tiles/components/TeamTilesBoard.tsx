@@ -50,23 +50,30 @@ export function TeamTilesBoard({
         tiles.length <= 16 ? "grid-cols-4" : "grid-cols-6",
       )}
     >
-      {tiles.map((tile, index) => (
-        <button
-          key={tile.id}
-          type="button"
-          onClick={() => onPick(index)}
-          disabled={disabled || tile.opened}
-          aria-label={`Tile ${index + 1}${tile.opened ? ", opened" : ""}`}
-          className={cn(
-            "flex cursor-pointer min-h-20 items-center justify-center rounded-xl border-2 border-white/30 font-black text-white shadow-sm transition [container-type:size] hover:-translate-y-0.5 hover:brightness-110 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2",
-            tileColors[index],
-            tile.opened && "pointer-events-none opacity-40",
-            disabled && "cursor-not-allowed",
-          )}
-        >
-          <span className="leading-none text-[length:60cqmin]">{index + 1}</span>
-        </button>
-      ))}
+      {tiles.map((tile, index) => {
+        const isDisabled = disabled || tile.opened;
+        return (
+          <button
+            key={tile.id}
+            type="button"
+            onClick={() => onPick(index)}
+            disabled={isDisabled}
+            aria-label={`Tile ${index + 1}${tile.opened ? ", opened" : ""}`}
+            className={cn(
+              "flex min-h-20 items-center justify-center rounded-xl border-2 font-black shadow-sm transition [container-type:size] focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2",
+              isDisabled
+                ? "cursor-not-allowed border-slate-300 bg-slate-200 text-slate-400 shadow-none"
+                : cn(
+                    "cursor-pointer border-white/30 text-white hover:-translate-y-0.5 hover:brightness-110 hover:shadow-md",
+                    tileColors[index],
+                  ),
+              tile.opened && "pointer-events-none",
+            )}
+          >
+            <span className="leading-none text-[length:60cqmin]">{index + 1}</span>
+          </button>
+        );
+      })}
     </main>
   );
 }
