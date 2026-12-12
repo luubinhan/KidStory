@@ -14,7 +14,7 @@ export function TeamTilesScorebar({
   disabled = false,
 }: TeamTilesScorebarProps) {
   return (
-    <div className="fixed inset-x-0 bottom-20 z-20 px-3">
+    <div className="sticky top-0 z-20 w-full px-3 pt-3">
       <div className="mx-auto grid max-w-xl grid-cols-2 gap-2 rounded-2xl border border-white/80 bg-white/90 p-2 shadow-lg backdrop-blur">
         {scores.map((score, index) => {
           const teamIndex = index as 0 | 1;

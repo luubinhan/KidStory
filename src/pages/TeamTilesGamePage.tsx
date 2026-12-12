@@ -34,15 +34,15 @@ export default function TeamTilesGamePage() {
       session.phase === "question" ||
       session.phase === "special" ? (
         <>
-          <TeamTilesBoard
-            tiles={session.tiles}
-            onPick={session.pickTile}
-            disabled={session.phase !== "board"}
-          />
           <TeamTilesScorebar
             scores={session.scores}
             currentTeamIndex={session.currentTeamIndex}
             onAdjust={session.adjustScore}
+            disabled={session.phase !== "board"}
+          />
+          <TeamTilesBoard
+            tiles={session.tiles}
+            onPick={session.pickTile}
             disabled={session.phase !== "board"}
           />
         </>
