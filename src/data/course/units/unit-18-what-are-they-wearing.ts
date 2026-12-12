@@ -14,34 +14,69 @@ export const unit18WhatAreTheyWearing = {
   iconBgClass: "bg-lime-100",
   iconColorClass: "text-lime-700",
   words: [
-    { id: "cap", word: "cap",
-      audio: "https://github.com/luubinhan/KidStory/raw/refs/heads/main/public/sounds/cap.mp3",
-      image: "https://colorfulstandard.com/cdn/shop/files/CS6010_Male_OrganicCottonCap-MarineBlue_2.jpg",
-       translation: "mũ lưỡi trai" },
-    { id: "jeans",
-      image: "https://dictionary.cambridge.org/vi/images/thumb/jeans_noun_002_19715.jpg",
-      audio: "https://github.com/luubinhan/KidStory/raw/refs/heads/main/public/sounds/jeans.mp3",
-       word: "jeans", translation: "quần jeans" },
-    { id: "sneakers", word: "sneakers",
-      image: "https://dictionary.cambridge.org/vi/images/thumb/traine_noun_002_38718.jpg",
-      audio: "https://github.com/luubinhan/KidStory/raw/refs/heads/main/public/sounds/sneakers.mp3",
-      translation: "giày thể thao" },
-    { id: "sunglasses", word: "sunglasses",
-      image: "https://dictionary.cambridge.org/vi/images/thumb/sungla_noun_001_16949.jpg",
-      audio: "https://github.com/luubinhan/KidStory/raw/refs/heads/main/public/sounds/sunglasses.mp3",
-      translation: "kính râm" },
-    { id: "coat", word: "coat",
-      image: "https://dictionary.cambridge.org/vi/images/thumb/coat_noun_001_02986.jpg",
-      audio: "https://github.com/luubinhan/KidStory/raw/refs/heads/main/public/sounds/coat.mp3",
-      translation: "áo khoác" },
-    { id: "shirt", word: "shirt",
-      image: "https://dictionary.cambridge.org/vi/images/thumb/shirt_noun_002_33400.jpg",
-      audio: "https://github.com/luubinhan/KidStory/raw/refs/heads/main/public/sounds/shirt.mp3",
-      translation: "áo sơ mi" },
-    { id: "flip-flops", word: "flip-flops",
-      image: "https://dictionary.cambridge.org/vi/images/thumb/flipfl_noun_002_14330.jpg",
-      audio: "https://github.com/luubinhan/KidStory/raw/refs/heads/main/public/sounds/flip-flops.mp3",
-      translation: "dép xỏ ngón" },
+    {
+      id: "cap",
+      word: "cap",
+      audio:
+        "https://github.com/luubinhan/KidStory/raw/refs/heads/main/public/sounds/cap.mp3",
+      image:
+        "https://colorfulstandard.com/cdn/shop/files/CS6010_Male_OrganicCottonCap-MarineBlue_2.jpg",
+      translation: "mũ lưỡi trai",
+    },
+    {
+      id: "jeans",
+      image:
+        "https://dictionary.cambridge.org/vi/images/thumb/jeans_noun_002_19715.jpg",
+      audio:
+        "https://github.com/luubinhan/KidStory/raw/refs/heads/main/public/sounds/jeans.mp3",
+      word: "jeans",
+      translation: "quần jeans",
+    },
+    {
+      id: "sneakers",
+      word: "sneakers",
+      image:
+        "https://dictionary.cambridge.org/vi/images/thumb/traine_noun_002_38718.jpg",
+      audio:
+        "https://github.com/luubinhan/KidStory/raw/refs/heads/main/public/sounds/sneakers.mp3",
+      translation: "giày thể thao",
+    },
+    {
+      id: "sunglasses",
+      word: "sunglasses",
+      image:
+        "https://dictionary.cambridge.org/vi/images/thumb/sungla_noun_001_16949.jpg",
+      audio:
+        "https://github.com/luubinhan/KidStory/raw/refs/heads/main/public/sounds/sunglasses.mp3",
+      translation: "kính râm",
+    },
+    {
+      id: "coat",
+      word: "coat",
+      image:
+        "https://aokhoacnam.vn/upload/product/akn-182/ao-khoac-gio-nam-ghi-chinh-hang.jpg",
+      audio:
+        "https://github.com/luubinhan/KidStory/raw/refs/heads/main/public/sounds/coat.mp3",
+      translation: "áo khoác",
+    },
+    {
+      id: "shirt",
+      word: "shirt",
+      image:
+        "https://dictionary.cambridge.org/vi/images/thumb/shirt_noun_002_33400.jpg",
+      audio:
+        "https://github.com/luubinhan/KidStory/raw/refs/heads/main/public/sounds/shirt.mp3",
+      translation: "áo sơ mi",
+    },
+    {
+      id: "flip-flops",
+      word: "flip-flops",
+      image:
+        "https://dictionary.cambridge.org/vi/images/thumb/flipfl_noun_002_14330.jpg",
+      audio:
+        "https://github.com/luubinhan/KidStory/raw/refs/heads/main/public/sounds/flip-flops.mp3",
+      translation: "dép xỏ ngón",
+    },
   ],
   practiceSentences: [
     { id: "unit-18-s-1", text: "he is wearing jeans" },
