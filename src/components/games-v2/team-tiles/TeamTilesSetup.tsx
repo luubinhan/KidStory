@@ -28,8 +28,8 @@ export function TeamTilesSetup({
   const hasQuestions = getTeamTilesQuestionPool().length > 0;
 
   return (
-    <main className="mx-auto max-w-xl px-4 pb-8">
-      <div className="rounded-2xl border border-amber-200 bg-white p-5 shadow-sm">
+    <main className="mx-auto flex w-full max-w-xl flex-1 items-center justify-center px-4 py-8">
+      <div className="w-full rounded-2xl border border-amber-200 bg-white p-5 shadow-sm">
         <fieldset>
           <legend className="text-sm font-bold text-slate-800">Board size</legend>
           <div className="mt-2 grid grid-cols-3 gap-2">

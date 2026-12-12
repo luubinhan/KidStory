@@ -15,7 +15,7 @@ export function TeamTilesBoard({
   return (
     <main
       className={cn(
-        "mx-auto grid max-w-3xl gap-3 px-4 pb-36",
+        "mx-auto grid gap-3 px-4 pb-36",
         tiles.length <= 16 ? "grid-cols-4" : "grid-cols-6",
       )}
     >

@@ -16,17 +16,11 @@ export default function TeamTilesGamePage() {
       : null;
 
   return (
-    <div className="relative min-h-screen bg-gradient-to-b from-amber-50 via-orange-50 to-rose-50 pb-40">
-      <header className="mx-auto max-w-3xl px-4 py-4">
-        <Link
-          to="/games-v2"
-          className="text-sm font-semibold text-slate-600 hover:text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
-        >
-          ← Games
-        </Link>
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">baamboozle</h1>
-      </header>
-
+    <div
+      className={`relative flex min-h-screen flex-col bg-gradient-to-b from-amber-50 via-orange-50 to-rose-50 ${
+        session.phase === "setup" ? "pb-20" : "pb-40"
+      }`}
+    >
       {session.phase === "setup" ? (
         <TeamTilesSetup
           prefs={session.prefs}
