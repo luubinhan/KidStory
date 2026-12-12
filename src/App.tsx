@@ -18,12 +18,12 @@ import AssetsPage from "./pages/AssetsPage";
 import SettingsPage from "./pages/SettingsPage";
 import GamesV2Page from "./pages/GamesV2Page";
 import DoreamonShopPage from "./pages/DoreamonShopPage";
-import FishingGamePage from "./pages/FishingGamePage";
-import HungryDogGamePage from "./pages/HungryDogGamePage";
-import MatchingPairsGamePage from "./pages/MatchingPairsGamePage";
-import PicturePuzzleGamePage from "./pages/PicturePuzzleGamePage";
-import CaroGamePage from "./pages/CaroGamePage";
-import CraneGamePage from "./pages/CraneGamePage";
+import FishingGamePage from "./games/fishing/FishingGamePage";
+import HungryDogGamePage from "./games/hungry-dog/HungryDogGamePage";
+import MatchingPairsGamePage from "./games/matching-pairs/MatchingPairsGamePage";
+import PicturePuzzleGamePage from "./games/picture-puzzle/PicturePuzzleGamePage";
+import CaroGamePage from "./games/caro/CaroGamePage";
+import CraneGamePage from "./games/crane/CraneGamePage";
 import TeamTilesGamePage from "./games/team-tiles/TeamTilesGamePage";
 
 const routerBasename = import.meta.env.BASE_URL.replace(/\/$/, "");
