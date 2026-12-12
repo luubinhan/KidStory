@@ -22,20 +22,20 @@ export function TeamTilesScorebar({
             <section
               key={teamIndex}
               className={cn(
-                "flex items-center justify-between gap-2 rounded-xl px-3 py-2",
+                "flex items-center justify-center gap-2 rounded-xl px-3 py-2",
                 currentTeamIndex === teamIndex
                   ? "bg-orange-100 ring-2 ring-orange-400"
                   : "bg-slate-50",
               )}
               aria-label={`Team ${teamIndex + 1}, ${score} points`}
             >
-              <div>
+              <div className="text-center">
                 <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
                   Team {teamIndex + 1}
                 </p>
                 <p className="text-xl font-black text-slate-900">{score}</p>
               </div>
-              <div className="flex gap-1">
+              <div className="flex gap-1" hidden>
                 {([-1, 1] as const).map((delta) => (
                   <button
                     key={delta}

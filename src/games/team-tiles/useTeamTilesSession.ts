@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import coinUpUrl from "../../assets/sound/coin-up.mp3";
 import dogCryUrl from "../../assets/sound/dog-cry.mp3";
 import goldUrl from "../../assets/sound/gold.mp3";
 import { prefetchAudioUrls, resolveAudioSrc } from "../../lib/audioUrlCache";
@@ -343,7 +344,7 @@ export function useTeamTilesSession(): {
 
   useEffect(() => {
     if (prefs.soundOn) {
-      prefetchAudioUrls([goldUrl, dogCryUrl]);
+      prefetchAudioUrls([goldUrl, dogCryUrl, coinUpUrl]);
     }
   }, [prefs.soundOn]);
 

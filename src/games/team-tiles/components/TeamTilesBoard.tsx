@@ -58,7 +58,7 @@ export function TeamTilesBoard({
           disabled={disabled || tile.opened}
           aria-label={`Tile ${index + 1}${tile.opened ? ", opened" : ""}`}
           className={cn(
-            "flex min-h-20 items-center justify-center rounded-xl border-2 border-white/30 font-black text-white shadow-sm transition [container-type:size] hover:-translate-y-0.5 hover:brightness-110 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2",
+            "flex cursor-pointer min-h-20 items-center justify-center rounded-xl border-2 border-white/30 font-black text-white shadow-sm transition [container-type:size] hover:-translate-y-0.5 hover:brightness-110 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2",
             tileColors[index],
             tile.opened && "pointer-events-none opacity-40",
             disabled && "cursor-not-allowed",

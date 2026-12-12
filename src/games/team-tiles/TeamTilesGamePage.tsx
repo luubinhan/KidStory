@@ -60,6 +60,8 @@ export default function TeamTilesGamePage() {
         <TeamTilesSpecialOverlay
           special={activeTile.special}
           currentTeamIndex={session.currentTeamIndex}
+          scores={session.scores}
+          soundOn={session.prefs.soundOn}
           onDismiss={session.dismissSpecial}
         />
       ) : null}
