@@ -26,7 +26,7 @@ export const unit18WhatAreTheyWearing = {
     {
       id: "jeans",
       image:
-        "https://dictionary.cambridge.org/vi/images/thumb/jeans_noun_002_19715.jpg",
+        "https://media.routine.vn/1200x1500/prod/media/10f24dpa030-m-indigo-quan-jean-nam-1-jpg-0u9s.webp",
       audio:
         "https://github.com/luubinhan/KidStory/raw/refs/heads/main/public/sounds/jeans.mp3",
       word: "jeans",
@@ -36,7 +36,7 @@ export const unit18WhatAreTheyWearing = {
       id: "sneakers",
       word: "sneakers",
       image:
-        "https://dictionary.cambridge.org/vi/images/thumb/traine_noun_002_38718.jpg",
+        "https://www.chapi.vn/img/product/2024/11/13/giay-the-thao-sieu-nhe-runf-20-500x500.jpg",
       audio:
         "https://github.com/luubinhan/KidStory/raw/refs/heads/main/public/sounds/sneakers.mp3",
       translation: "giày thể thao",
@@ -45,7 +45,7 @@ export const unit18WhatAreTheyWearing = {
       id: "sunglasses",
       word: "sunglasses",
       image:
-        "https://dictionary.cambridge.org/vi/images/thumb/sungla_noun_001_16949.jpg",
+        "https://kinhmateyeplus.com/wp-content/uploads/2025/06/IMG_1810.jpg",
       audio:
         "https://github.com/luubinhan/KidStory/raw/refs/heads/main/public/sounds/sunglasses.mp3",
       translation: "kính râm",
@@ -63,7 +63,7 @@ export const unit18WhatAreTheyWearing = {
       id: "shirt",
       word: "shirt",
       image:
-        "https://dictionary.cambridge.org/vi/images/thumb/shirt_noun_002_33400.jpg",
+        "https://lados.vn/wp-content/uploads/2024/11/1-socden-ld8161-2048x2048.webp",
       audio:
         "https://github.com/luubinhan/KidStory/raw/refs/heads/main/public/sounds/shirt.mp3",
       translation: "áo sơ mi",
@@ -72,7 +72,7 @@ export const unit18WhatAreTheyWearing = {
       id: "flip-flops",
       word: "flip-flops",
       image:
-        "https://dictionary.cambridge.org/vi/images/thumb/flipfl_noun_002_14330.jpg",
+        "https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-ltthqzgw1bm2b1.webp",
       audio:
         "https://github.com/luubinhan/KidStory/raw/refs/heads/main/public/sounds/flip-flops.mp3",
       translation: "dép xỏ ngón",
