@@ -29,16 +29,18 @@ export function TeamTilesQuestionOverlay({
       ) : null}
 
       {question.image ? (
-        <div className="[&>div]:max-w-full">
+        <div className="mb-5 [&>div]:max-w-full">
           <GameQuestionImage src={question.image} />
         </div>
       ) : null}
 
-      <p className="my-5 text-center text-xl font-bold text-slate-900">
-        {question.textBefore}
-        <span aria-label="blank">____</span>
-        {question.textAfter}
-      </p>
+      {(question.textBefore || question.textAfter) ? (
+        <p className="my-5 text-center text-xl font-bold text-slate-900">
+          {question.textBefore}
+          <span aria-label="blank">____</span>
+          {question.textAfter}
+        </p>
+      ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2">
         {question.options.map((option, index) => (
