@@ -62,7 +62,7 @@ export function TeamTilesBoard({
             className={cn(
               "flex min-h-20 items-center justify-center rounded-xl border-2 font-black shadow-sm transition [container-type:size] focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2",
               isDisabled
-                ? "cursor-not-allowed border-slate-300 bg-slate-200 text-slate-400 shadow-none"
+                ? "cursor-not-allowed border-slate-300 bg-slate-200 text-slate-200 shadow-none"
                 : cn(
                     "cursor-pointer border-white/30 text-white hover:-translate-y-0.5 hover:brightness-110 hover:shadow-md",
                     tileColors[index],

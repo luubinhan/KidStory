@@ -48,7 +48,7 @@ export function TeamTilesQuestionOverlay({
             key={`${option}-${index}`}
             type="button"
             onClick={() => onAnswer(index)}
-            className="rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-left font-bold text-slate-800 hover:border-orange-400 hover:bg-orange-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
+            className="cursor-pointer rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-left font-bold text-slate-800 hover:border-orange-400 hover:bg-orange-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
           >
             {option}
           </button>
