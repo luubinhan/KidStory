@@ -17,9 +17,7 @@ export default function TeamTilesGamePage() {
 
   return (
     <div
-      className={`relative flex min-h-screen flex-col bg-gradient-to-b from-amber-50 via-orange-50 to-rose-50 ${
-        session.phase === "setup" ? "pb-20" : "pb-40"
-      }`}
+      className={`relative flex min-h-screen flex-col bg-gradient-to-b from-amber-50 via-orange-50 to-rose-50`}
     >
       {session.phase === "setup" ? (
         <TeamTilesSetup
