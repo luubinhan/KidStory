@@ -24,7 +24,7 @@ export default function TeamTilesGamePage() {
         >
           ← Games
         </Link>
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">Team Tiles</h1>
+        <h1 className="mt-2 text-2xl font-bold text-slate-900">baamboozle</h1>
       </header>
 
       {session.phase === "setup" ? (

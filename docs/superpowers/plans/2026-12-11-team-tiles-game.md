@@ -1,4 +1,4 @@
-# Team Tiles Implementation Plan
+# baamboozle Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Game id exactly `team-tiles`; route exactly `/games-v2/team-tiles`; UI name exactly **Team Tiles** (never “Baamboozle” in UI)
+- Game id exactly `team-tiles`; route exactly `/games-v2/team-tiles`; UI name exactly **baamboozle** (never “Baamboozle” in UI)
 - `coinReward: 0`, `diamondReward: 0`; do **not** call `completeGameV2`
 - Fixed 2 teams; labels Team 1 / Team 2
 - Question pool: flatten `gameUnits[].multipleChoiceQuestions`
@@ -512,7 +512,7 @@ function sampleQuestions(
 ): GameQuestion[] {
   if (count <= 0) return [];
   if (questions.length === 0) {
-    throw new Error("Team Tiles: empty question pool");
+    throw new Error("baamboozle: empty question pool");
   }
   const shuffled = shuffle([...questions], random);
   if (shuffled.length >= count) return shuffled.slice(0, count);
@@ -1207,7 +1207,7 @@ export default function TeamTilesGamePage() {
         <Link to="/games-v2" className="text-sm font-semibold text-slate-600 hover:text-slate-900">
           ← Games
         </Link>
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">Team Tiles</h1>
+        <h1 className="mt-2 text-2xl font-bold text-slate-900">baamboozle</h1>
       </div>
 
       {s.phase === "setup" ? (
@@ -1295,7 +1295,7 @@ Append to `gamesV2` array in `src/data/gamesV2.ts`:
 ```ts
 {
   id: "team-tiles",
-  name: "Team Tiles",
+  name: "baamboozle",
   path: "/games-v2/team-tiles",
   coinReward: 0,
   diamondReward: 0,
@@ -1316,7 +1316,7 @@ In `src/App.tsx`: import `TeamTilesGamePage` and add:
 
 Add row under Routes table:
 
-`| `/games-v2/team-tiles` | Team Tiles (2-team quiz board) |`
+`| `/games-v2/team-tiles` | baamboozle (2-team quiz board) |`
 
 - [ ] **Step 4: Verify**
 
@@ -1330,7 +1330,7 @@ npx tsx src/lib/teamTiles/storage.test.ts
 
 Expected: lint clean; all four tests print `ok`.
 
-Manual smoke (dev server): open `/games-v2` → Team Tiles → Start 12-tile game → answer one MC → open a special → refresh page → Continue resumes → finish board → end ranking.
+Manual smoke (dev server): open `/games-v2` → baamboozle → Start 12-tile game → answer one MC → open a special → refresh page → Continue resumes → finish board → end ranking.
 
 - [ ] **Step 5: Commit**
 
@@ -1349,7 +1349,7 @@ EOF
 
 | Spec requirement | Task |
 |------------------|------|
-| Hub + route Team Tiles 0/0 | 6 |
+| Hub + route baamboozle 0/0 | 6 |
 | Setup: board 12/16/24, points, timer, specials, sound | 5 (+ types 1) |
 | Fixed 2 teams | 1, 4, 5 |
 | Player MC from `gameUnits` | 2, 4, 5 |

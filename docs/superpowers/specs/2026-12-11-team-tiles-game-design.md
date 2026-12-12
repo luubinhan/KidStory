@@ -1,4 +1,4 @@
-# Team Tiles (Games V2) — Design Spec
+# baamboozle (Games V2) — Design Spec
 
 **Date:** 2026-12-11  
 **Status:** Approved (brainstorming session)
@@ -11,7 +11,7 @@ Add a classroom-style team quiz to Games V2, inspired by Baamboozle “classic.�
 
 | Topic | Choice |
 |-------|--------|
-| Product name | **Team Tiles** (do not use “Baamboozle” in UI) |
+| Product name | **baamboozle** (do not use “Baamboozle” in UI) |
 | Route | `/games-v2/team-tiles` |
 | Hub card | `id: "team-tiles"`, rewards `0` / `0` |
 | Teams | Fixed **2** (Team 1 / Team 2); not editable in v1 |

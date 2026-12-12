@@ -35,7 +35,7 @@ function sampleQuestions(
 ): GameQuestion[] {
   if (count <= 0) return [];
   if (questions.length === 0) {
-    throw new Error("Team Tiles: empty question pool");
+    throw new Error("baamboozle: empty question pool");
   }
   const shuffled = shuffle([...questions], random);
   if (shuffled.length >= count) return shuffled.slice(0, count);

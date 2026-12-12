@@ -52,7 +52,7 @@ export const gamesV2 = [
   },
   {
     id: "team-tiles",
-    name: "Team Tiles",
+    name: "baamboozle",
     path: "/games-v2/team-tiles",
     coinReward: 0,
     diamondReward: 0,
