@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { cn } from "../../../lib/utils";
-import type { TeamTilesTile } from "../../../types/teamTiles";
+import type { TeamTilesTile } from "../types";
 
 const TILE_BG_COLORS = [
   "bg-red-500",

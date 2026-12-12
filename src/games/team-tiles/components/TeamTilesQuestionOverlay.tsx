@@ -1,5 +1,5 @@
-import { GameQuestionImage } from "../../game-topic/GameQuestionImage";
-import { Dialog } from "../../ui";
+import { GameQuestionImage } from "../../../components/game-topic/GameQuestionImage";
+import { Dialog } from "../../../components/ui";
 import type { GameQuestion } from "../../../types/game";
 
 type TeamTilesQuestionOverlayProps = {

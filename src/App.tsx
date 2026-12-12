@@ -24,7 +24,7 @@ import MatchingPairsGamePage from "./pages/MatchingPairsGamePage";
 import PicturePuzzleGamePage from "./pages/PicturePuzzleGamePage";
 import CaroGamePage from "./pages/CaroGamePage";
 import CraneGamePage from "./pages/CraneGamePage";
-import TeamTilesGamePage from "./pages/TeamTilesGamePage";
+import TeamTilesGamePage from "./games/team-tiles/TeamTilesGamePage";
 
 const routerBasename = import.meta.env.BASE_URL.replace(/\/$/, "");
 

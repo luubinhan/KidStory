@@ -4,21 +4,21 @@ import {
   applySpecial,
   clampScore,
   otherTeamIndex,
-} from "../lib/teamTiles/applySpecial";
-import { buildBoard } from "../lib/teamTiles/buildBoard";
-import { getTeamTilesQuestionPool } from "../lib/teamTiles/questionPool";
-import { isTie, rankTeams } from "../lib/teamTiles/ranking";
+} from "./lib/applySpecial";
+import { buildBoard } from "./lib/buildBoard";
+import { getTeamTilesQuestionPool } from "./lib/questionPool";
+import { isTie, rankTeams } from "./lib/ranking";
 import {
   clearTeamTilesActiveGame,
   loadTeamTilesStorage,
   saveTeamTilesStorage,
-} from "../lib/teamTiles/storage";
+} from "./lib/storage";
 import type {
   TeamTilesActiveGame,
   TeamTilesPhase,
   TeamTilesPrefs,
   TeamTilesTile,
-} from "../types/teamTiles";
+} from "./types";
 
 function playTeamTilesSfx(_kind: "correct" | "wrong" | "special"): void {
   // shortcut: no SFX assets wired, add when a shared click pack exists

@@ -1,4 +1,4 @@
-import type { TeamTilesSpecialDef } from "../../types/teamTiles";
+import type { TeamTilesSpecialDef } from "../types";
 
 export function clampScore(n: number): number {
   return n < 0 ? 0 : n;

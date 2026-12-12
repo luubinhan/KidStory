@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import type { GameQuestion } from "../../types/game";
-import { TEAM_TILES_SPECIALS } from "../../data/teamTilesSpecials";
+import type { GameQuestion } from "../../../types/game";
+import { TEAM_TILES_SPECIALS } from "../specials";
 import { buildBoard } from "./buildBoard";
 
 function q(id: string): GameQuestion {

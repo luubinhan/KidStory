@@ -1,9 +1,9 @@
-import { getTeamTilesQuestionPool } from "../../../lib/teamTiles/questionPool";
+import { getTeamTilesQuestionPool } from "../lib/questionPool";
 import type {
   TeamTilesBoardSize,
   TeamTilesPrefs,
   TeamTilesTimerSeconds,
-} from "../../../types/teamTiles";
+} from "../types";
 
 type TeamTilesSetupProps = {
   prefs: TeamTilesPrefs;

@@ -4,7 +4,7 @@ import {
   type TeamTilesActiveGame,
   type TeamTilesPrefs,
   type TeamTilesStorageBlob,
-} from "../../types/teamTiles";
+} from "../types";
 
 function getStore(storage?: Storage): Storage | null {
   if (storage) return storage;

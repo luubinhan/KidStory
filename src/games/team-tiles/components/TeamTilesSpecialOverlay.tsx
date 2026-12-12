@@ -1,5 +1,5 @@
-import { Dialog } from "../../ui";
-import type { TeamTilesSpecialDef } from "../../../types/teamTiles";
+import { Dialog } from "../../../components/ui";
+import type { TeamTilesSpecialDef } from "../types";
 
 type TeamTilesSpecialOverlayProps = {
   special: TeamTilesSpecialDef;

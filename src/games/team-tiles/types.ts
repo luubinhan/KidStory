@@ -1,4 +1,4 @@
-import type { GameQuestion } from "./game";
+import type { GameQuestion } from "../../types/game";
 
 export type TeamTilesSpecialType =
   | "bonus"

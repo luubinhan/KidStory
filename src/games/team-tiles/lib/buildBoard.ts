@@ -1,10 +1,10 @@
-import { TEAM_TILES_SPECIALS } from "../../data/teamTilesSpecials";
-import type { GameQuestion } from "../../types/game";
+import { TEAM_TILES_SPECIALS } from "../specials";
+import type { GameQuestion } from "../../../types/game";
 import type {
   TeamTilesPrefs,
   TeamTilesSpecialDef,
   TeamTilesTile,
-} from "../../types/teamTiles";
+} from "../types";
 
 function shuffle<T>(items: T[], random: () => number): T[] {
   const copy = [...items];

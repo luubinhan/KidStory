@@ -1,4 +1,4 @@
-import type { TeamTilesSpecialDef } from "../types/teamTiles";
+import type { TeamTilesSpecialDef } from "./types";
 
 export const TEAM_TILES_SPECIALS = [
   { type: "bonus", weight: 3, value: 20 },

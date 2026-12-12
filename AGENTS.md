@@ -31,6 +31,7 @@ Dev tip: append `?unblock=all` to any URL to unlock all course units (see `UserP
 
 ```
 src/
+  games/<game>/       Duck-style game modules (page, hook, types, components/, lib/) — e.g. games/team-tiles
   pages/              Route-level screens
   components/         UI by feature (book-detail, course, course-practice, game-topic, …)
   hooks/              Session/state hooks (useCourseWriteSession, useGameTopicSpellQuestion, …)

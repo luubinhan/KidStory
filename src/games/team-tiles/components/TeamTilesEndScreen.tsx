@@ -1,4 +1,4 @@
-import type { TeamTilesRankEntry } from "../../../lib/teamTiles/ranking";
+import type { TeamTilesRankEntry } from "../lib/ranking";
 
 type TeamTilesEndScreenProps = {
   ranking: TeamTilesRankEntry[];

@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
-import { CourseBottomNav } from "../components/course";
-import { TeamTilesBoard } from "../components/games-v2/team-tiles/TeamTilesBoard";
-import { TeamTilesEndScreen } from "../components/games-v2/team-tiles/TeamTilesEndScreen";
-import { TeamTilesQuestionOverlay } from "../components/games-v2/team-tiles/TeamTilesQuestionOverlay";
-import { TeamTilesScorebar } from "../components/games-v2/team-tiles/TeamTilesScorebar";
-import { TeamTilesSetup } from "../components/games-v2/team-tiles/TeamTilesSetup";
-import { TeamTilesSpecialOverlay } from "../components/games-v2/team-tiles/TeamTilesSpecialOverlay";
-import { useTeamTilesSession } from "../hooks/useTeamTilesSession";
+import { CourseBottomNav } from "../../components/course";
+import { TeamTilesBoard } from "./components/TeamTilesBoard";
+import { TeamTilesEndScreen } from "./components/TeamTilesEndScreen";
+import { TeamTilesQuestionOverlay } from "./components/TeamTilesQuestionOverlay";
+import { TeamTilesScorebar } from "./components/TeamTilesScorebar";
+import { TeamTilesSetup } from "./components/TeamTilesSetup";
+import { TeamTilesSpecialOverlay } from "./components/TeamTilesSpecialOverlay";
+import { useTeamTilesSession } from "./useTeamTilesSession";
 
 export default function TeamTilesGamePage() {
   const session = useTeamTilesSession();

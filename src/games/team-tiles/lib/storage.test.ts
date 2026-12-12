@@ -3,7 +3,7 @@ import {
   DEFAULT_TEAM_TILES_PREFS,
   TEAM_TILES_STORAGE_KEY,
   type TeamTilesStorageBlob,
-} from "../../types/teamTiles";
+} from "../types";
 import {
   clearTeamTilesActiveGame,
   loadTeamTilesStorage,
