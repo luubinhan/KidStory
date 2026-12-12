@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import dogCryUrl from "../../assets/sound/dog-cry.mp3";
+import goldUrl from "../../assets/sound/gold.mp3";
+import { prefetchAudioUrls, resolveAudioSrc } from "../../lib/audioUrlCache";
 import {
   advanceAfterQuestion,
   applySpecial,
@@ -20,8 +23,23 @@ import type {
   TeamTilesTile,
 } from "./types";
 
-function playTeamTilesSfx(_kind: "correct" | "wrong" | "special"): void {
-  // shortcut: no SFX assets wired, add when a shared click pack exists
+const SFX_URLS: Partial<Record<"correct" | "wrong" | "special", string>> = {
+  correct: goldUrl,
+  wrong: dogCryUrl,
+};
+
+function playTeamTilesSfx(kind: "correct" | "wrong" | "special"): void {
+  const url = SFX_URLS[kind];
+  if (!url || typeof window === "undefined") return;
+  void (async () => {
+    try {
+      const src = await resolveAudioSrc(url);
+      const audio = new Audio(src);
+      await audio.play();
+    } catch {
+      // ignore blocked or failed playback
+    }
+  })();
 }
 
 export function useTeamTilesSession(): {
@@ -322,6 +340,12 @@ export function useTeamTilesSession(): {
     setActiveTileIndex(null);
     setTimerRemaining(null);
   };
+
+  useEffect(() => {
+    if (prefs.soundOn) {
+      prefetchAudioUrls([goldUrl, dogCryUrl]);
+    }
+  }, [prefs.soundOn]);
 
   useEffect(() => {
     if (phase !== "question" || prefs.timerSeconds === 0) {

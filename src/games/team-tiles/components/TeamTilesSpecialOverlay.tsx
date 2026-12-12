@@ -46,7 +46,7 @@ export function TeamTilesSpecialOverlay({
     <Dialog
       open
       onOpenChange={() => undefined}
-      title="Special tile"
+      title=""
       className="max-w-sm text-center"
     >
       <p className="mt-3 text-2xl font-black text-slate-900">
