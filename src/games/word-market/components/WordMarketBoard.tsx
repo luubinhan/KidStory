@@ -72,7 +72,7 @@ export function WordMarketBoard({ view, onRollDice }: WordMarketBoardProps) {
                     <motion.span
                       layoutId="wm-pawn-me"
                       transition={{ type: "spring", stiffness: 360, damping: 24 }}
-                      className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-emerald-600 bg-white text-sm shadow-md sm:h-7 sm:w-7"
+                      className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-emerald-600 bg-white text-2xl shadow-md"
                       title={view.me.name}
                     >
                       {view.me.avatar}
@@ -82,7 +82,7 @@ export function WordMarketBoard({ view, onRollDice }: WordMarketBoardProps) {
                     <motion.span
                       layoutId="wm-pawn-opp"
                       transition={{ type: "spring", stiffness: 360, damping: 24 }}
-                      className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-sky-600 bg-white text-sm shadow-md sm:h-7 sm:w-7"
+                      className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-sky-600 bg-white text-2xl shadow-md"
                       title={view.opponent.name}
                     >
                       {view.opponent.avatar}

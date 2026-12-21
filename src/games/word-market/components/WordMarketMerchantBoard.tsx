@@ -58,14 +58,6 @@ export function WordMarketMerchantBoard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={onOpenRules}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100"
-          >
-            <BookOpen className="h-3.5 w-3.5" />
-            Rules
-          </button>
 
           <button
             type="button"
