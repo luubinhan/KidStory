@@ -149,7 +149,7 @@ export function WordMarketBoard({ view, onRollDice }: WordMarketBoardProps) {
               className={cn(
                 "inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-black shadow-md transition sm:px-6 sm:py-3 sm:text-base",
                 canRoll
-                  ? "bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:scale-105 active:scale-95"
+                  ? "cursor-pointer bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:scale-105 active:scale-95"
                   : "cursor-not-allowed bg-slate-200 text-slate-500",
               )}
             >

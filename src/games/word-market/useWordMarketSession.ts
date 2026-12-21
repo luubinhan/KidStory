@@ -50,6 +50,8 @@ export function speakEnglishWord(text: string): void {
 
 export function useWordMarketSession(initialRoomFromUrl: string | null) {
   const [role, setRole] = useState<PlayerId | null>(null);
+  const [isLocalMode, setIsLocalMode] = useState(false);
+  const [localHandoff, setLocalHandoff] = useState<MerchantProfile | null>(null);
   const [status, setStatus] = useState<ConnectionStatus>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [roomCode, setRoomCode] = useState<string>(
@@ -69,24 +71,29 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
   });
 
   const [view, setView] = useState<PlayerView | null>(null);
+  const [authState, setAuthState] = useState<AuthoritativeGameState | null>(
+    null,
+  );
 
   const hostTransportRef = useRef<HostTransport | null>(null);
   const guestTransportRef = useRef<GuestTransport | null>(null);
-  const authStateRef = useRef<AuthoritativeGameState | null>(null);
+  const authStateRef = useRef<AuthoritativeGameState | null>(authState);
   const myProfileRef = useRef(myProfile);
   const opponentProfileRef = useRef(opponentProfile);
   const settingsRef = useRef(settings);
+  const isLocalModeRef = useRef(isLocalMode);
 
+  authStateRef.current = authState;
   myProfileRef.current = myProfile;
   opponentProfileRef.current = opponentProfile;
   settingsRef.current = settings;
+  isLocalModeRef.current = isLocalMode;
 
   const cleanupTransports = useCallback(() => {
     hostTransportRef.current?.destroy();
     hostTransportRef.current = null;
     guestTransportRef.current?.destroy();
     guestTransportRef.current = null;
-    authStateRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -97,6 +104,14 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
 
   const broadcastState = useCallback((nextState: AuthoritativeGameState) => {
     authStateRef.current = nextState;
+    setAuthState(nextState);
+    if (isLocalModeRef.current) {
+      const viewerId: PlayerId = nextState.pendingTrade
+        ? nextState.pendingTrade.to
+        : nextState.currentTurn;
+      setView(sanitizeView(nextState, viewerId));
+      return;
+    }
     const hostView = sanitizeView(nextState, "host");
     const guestView = sanitizeView(nextState, "guest");
     setView(hostView);
@@ -169,6 +184,9 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
   const createRoom = useCallback(
     (profile: MerchantProfile, initialSettings: GameSettings) => {
       cleanupTransports();
+      isLocalModeRef.current = false;
+      setIsLocalMode(false);
+      setLocalHandoff(null);
       const cleanedProfile = {
         name: profile.name.trim() || "Merchant 1",
         avatar: profile.avatar,
@@ -176,6 +194,8 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
       setMyProfile(cleanedProfile);
       setSettings(initialSettings);
       setOpponentProfile(null);
+      setAuthState(null);
+      authStateRef.current = null;
       setView(null);
       setErrorMessage(null);
       setRole("host");
@@ -220,6 +240,9 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
       }
 
       cleanupTransports();
+      isLocalModeRef.current = false;
+      setIsLocalMode(false);
+      setLocalHandoff(null);
       const cleanedProfile = {
         name: profile.name.trim() || "Merchant 2",
         avatar: profile.avatar,
@@ -227,6 +250,8 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
       setMyProfile(cleanedProfile);
       setRoomCode(normalized);
       setOpponentProfile(null);
+      setAuthState(null);
+      authStateRef.current = null;
       setView(null);
       setErrorMessage(null);
       setRole("guest");
@@ -268,7 +293,63 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
     }
   }, []);
 
+  const startLocalGame = useCallback(
+    (
+      player1: MerchantProfile,
+      player2: MerchantProfile,
+      localSettings: GameSettings,
+    ) => {
+      cleanupTransports();
+      const p1 = {
+        name: player1.name.trim() || "Player 1",
+        avatar: player1.avatar || "🦊",
+      };
+      const p2 = {
+        name: player2.name.trim() || "Player 2",
+        avatar: player2.avatar || "🐰",
+      };
+
+      isLocalModeRef.current = true;
+      setIsLocalMode(true);
+      setRole("host");
+      setStatus("connected");
+      setErrorMessage(null);
+      setRoomCode("");
+      setMyProfile(p1);
+      setOpponentProfile(p2);
+      setSettings(localSettings);
+
+      const initial = createInitialGameState({
+        hostName: p1.name,
+        hostAvatar: p1.avatar,
+        guestName: p2.name,
+        guestAvatar: p2.avatar,
+        settings: localSettings,
+      });
+      authStateRef.current = initial;
+      setAuthState(initial);
+      setView(sanitizeView(initial, initial.currentTurn));
+      setLocalHandoff({
+        name: initial.players[initial.currentTurn].name,
+        avatar: initial.players[initial.currentTurn].avatar,
+      });
+    },
+    [cleanupTransports],
+  );
+
+  const dismissLocalHandoff = useCallback(() => {
+    setLocalHandoff(null);
+  }, []);
+
   const startGame = useCallback(() => {
+    if (isLocalModeRef.current && opponentProfileRef.current) {
+      startLocalGame(
+        myProfileRef.current,
+        opponentProfileRef.current,
+        settingsRef.current,
+      );
+      return;
+    }
     if (role !== "host" || !opponentProfileRef.current) return;
     const initial = createInitialGameState({
       hostName: myProfileRef.current.name.trim() || "Merchant 1",
@@ -278,12 +359,42 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
       settings: settingsRef.current,
     });
     broadcastState(initial);
-  }, [broadcastState, role]);
+  }, [broadcastState, role, startLocalGame]);
 
   const sendIntent = useCallback(
     (intent: GameIntent) => {
+      if (isLocalModeRef.current) {
+        const current = authStateRef.current;
+        if (!current) {
+          toast.error("Game session reset. Please start a new game.");
+          return;
+        }
+        const actorId: PlayerId =
+          intent.type === "RESPOND_TRADE" && current.pendingTrade
+            ? current.pendingTrade.to
+            : current.currentTurn;
+        const next = reduceWordMarket(current, actorId, intent);
+        if (next !== current) {
+          broadcastState(next);
+          if (intent.type === "END_TURN" && next.phase !== "ended") {
+            const nextPlayer = next.players[next.currentTurn];
+            setLocalHandoff({
+              name: nextPlayer.name,
+              avatar: nextPlayer.avatar,
+            });
+          }
+          if (next.phase === "ended" || intent.type === "CLAIM_MISSION") {
+            playCelebrationSound();
+          }
+        }
+        return;
+      }
+
       if (role === "host") {
-        if (!authStateRef.current) return;
+        if (!authStateRef.current) {
+          toast.error("Game session reset. Please start a new game.");
+          return;
+        }
         const next = reduceWordMarket(authStateRef.current, "host", intent);
         if (next !== authStateRef.current) {
           broadcastState(next);
@@ -292,7 +403,11 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
           }
         }
       } else if (role === "guest") {
-        guestTransportRef.current?.sendToHost({ type: "INTENT", intent });
+        if (!guestTransportRef.current) {
+          toast.error("Disconnected from Host. Please rejoin the room.");
+          return;
+        }
+        guestTransportRef.current.sendToHost({ type: "INTENT", intent });
       }
     },
     [broadcastState, role],
@@ -300,10 +415,15 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
 
   const leaveRoom = useCallback(() => {
     cleanupTransports();
+    isLocalModeRef.current = false;
+    setIsLocalMode(false);
+    setLocalHandoff(null);
     setRole(null);
     setStatus("idle");
     setErrorMessage(null);
     setOpponentProfile(null);
+    setAuthState(null);
+    authStateRef.current = null;
     setView(null);
   }, [cleanupTransports]);
 
@@ -341,6 +461,9 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
 
   return {
     role,
+    isLocalMode,
+    localHandoff,
+    dismissLocalHandoff,
     status,
     errorMessage,
     roomCode,
@@ -352,6 +475,7 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
     view,
     createRoom,
     joinRoom,
+    startLocalGame,
     startGame,
     sendIntent,
     leaveRoom,

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { ArrowLeft, BookOpen, Copy, WifiOff } from "lucide-react";
@@ -13,6 +13,7 @@ import { WordMarketCardEventModal } from "./components/WordMarketCardEventModal"
 import { WordMarketTradeModal } from "./components/WordMarketTradeModal";
 import { WordMarketRulebookModal } from "./components/WordMarketRulebookModal";
 import { WordMarketEndScreen } from "./components/WordMarketEndScreen";
+import { WordMarketDiceRollOverlay } from "./components/WordMarketDiceRollOverlay";
 
 export default function WordMarketGamePage() {
   const [searchParams] = useSearchParams();
@@ -22,6 +23,16 @@ export default function WordMarketGamePage() {
   const [rulesOpen, setRulesOpen] = useState(false);
   const [tradeComposerOpen, setTradeComposerOpen] = useState(false);
   const [giftExchangeMode, setGiftExchangeMode] = useState(false);
+  const [isRollingDice, setIsRollingDice] = useState(false);
+
+  const handleRollDice = useCallback(() => {
+    setIsRollingDice(true);
+    session.sendIntent({ type: "ROLL_DICE" });
+  }, [session.sendIntent]);
+
+  const handleDiceAnimationFinish = useCallback(() => {
+    setIsRollingDice(false);
+  }, []);
 
   const handleCopyRoom = async () => {
     if (!session.roomCode) return;
@@ -52,7 +63,12 @@ export default function WordMarketGamePage() {
           </div>
 
           <div className="flex items-center gap-2">
-            {session.roomCode && session.role && (
+            {session.isLocalMode && session.view && (
+              <span className="rounded-xl bg-emerald-100 px-3 py-1.5 text-xs font-extrabold text-emerald-800">
+                📱 Same Device
+              </span>
+            )}
+            {!session.isLocalMode && session.roomCode && session.role && (
               <button
                 type="button"
                 onClick={handleCopyRoom}
@@ -109,6 +125,7 @@ export default function WordMarketGamePage() {
             onUpdateSettings={session.updateHostSettings}
             onCreateRoom={session.createRoom}
             onJoinRoom={session.joinRoom}
+            onStartLocalGame={session.startLocalGame}
             onStartGame={session.startGame}
             onLeaveRoom={session.leaveRoom}
           />
@@ -133,7 +150,7 @@ export default function WordMarketGamePage() {
               <div className="lg:col-span-7">
                 <WordMarketBoard
                   view={session.view}
-                  onRollDice={() => session.sendIntent({ type: "ROLL_DICE" })}
+                  onRollDice={handleRollDice}
                 />
               </div>
 
@@ -154,8 +171,8 @@ export default function WordMarketGamePage() {
               </div>
             </div>
 
-            {/* Interactive Modals */}
-            {session.view.phase === "resolve_market" && (
+            {/* Interactive Modals (wait until 5s dice roll overlay finishes) */}
+            {!isRollingDice && session.view.phase === "resolve_market" && (
               <WordMarketShopModal
                 view={session.view}
                 onBuyCard={(cardId) =>
@@ -166,7 +183,7 @@ export default function WordMarketGamePage() {
               />
             )}
 
-            {session.view.phase === "resolve_challenge" && (
+            {!isRollingDice && session.view.phase === "resolve_challenge" && (
               <WordMarketChallengeModal
                 view={session.view}
                 onSubmitAnswer={(answer) =>
@@ -179,7 +196,7 @@ export default function WordMarketGamePage() {
               />
             )}
 
-            {session.view.phase === "resolve_card" && (
+            {!isRollingDice && session.view.phase === "resolve_card" && (
               <WordMarketCardEventModal
                 view={session.view}
                 onContinue={() =>
@@ -191,6 +208,14 @@ export default function WordMarketGamePage() {
                 }}
               />
             )}
+
+            <WordMarketDiceRollOverlay
+              open={isRollingDice}
+              playerName={session.view.me.name}
+              playerAvatar={session.view.me.avatar}
+              finalRoll={session.view.lastDiceRoll}
+              onFinish={handleDiceAnimationFinish}
+            />
 
             <WordMarketTradeModal
               view={session.view}
@@ -215,6 +240,35 @@ export default function WordMarketGamePage() {
         open={rulesOpen}
         onClose={() => setRulesOpen(false)}
       />
+
+      {/* Same-Device Pass & Play Handoff Overlay (protects secret missions) */}
+      {session.isLocalMode &&
+        session.localHandoff &&
+        session.view &&
+        session.view.phase !== "ended" && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/75 p-4 backdrop-blur-md">
+            <div className="w-full max-w-sm rounded-3xl border-2 border-amber-300 bg-white p-6 text-center shadow-2xl">
+              <p className="text-xs font-extrabold uppercase tracking-wider text-amber-600">
+                Pass the Device
+              </p>
+              <div className="mt-3 text-6xl">{session.localHandoff.avatar}</div>
+              <h3 className="mt-2 text-2xl font-black text-slate-800">
+                {session.localHandoff.name}&apos;s Turn!
+              </h3>
+              <p className="mt-1 text-xs text-slate-500">
+                Hand the device to {session.localHandoff.name} so their secret
+                Mission Cards stay private.
+              </p>
+              <button
+                type="button"
+                onClick={session.dismissLocalHandoff}
+                className="mt-5 cursor-pointer w-full rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-extrabold text-white shadow-md hover:bg-emerald-600"
+              >
+                I&apos;m {session.localHandoff.name} — Ready!
+              </button>
+            </div>
+          </div>
+        )}
     </div>
   );
 }
