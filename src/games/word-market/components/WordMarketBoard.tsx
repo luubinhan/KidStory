@@ -109,9 +109,6 @@ export function WordMarketBoard({
         >
           {/* Town Sign */}
           <div>
-            <div className="inline-block rounded-full bg-amber-500 px-3 py-0.5 text-[10px] font-black uppercase tracking-widest text-white shadow-xs">
-              ↻ Clockwise Market Town
-            </div>
             <h2 className="mt-1 text-lg font-black tracking-tight text-amber-900 sm:text-2xl">
               🏪 WORD MARKET
             </h2>

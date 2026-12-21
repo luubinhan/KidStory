@@ -112,11 +112,11 @@ export function TeamTilesSetup({
             type="button"
             onClick={onStart}
             disabled={!hasQuestions}
-            className="rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-orange-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-xl cursor-pointer w-full bg-orange-500 px-5 py-2.5 text-xl font-bold text-white hover:bg-orange-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Start
           </button>
-          {hasResumableGame ? (
+          {/* {hasResumableGame ? (
             <>
               <button
                 type="button"
@@ -133,7 +133,7 @@ export function TeamTilesSetup({
                 New game
               </button>
             </>
-          ) : null}
+          ) : null} */}
         </div>
         {!hasQuestions ? (
           <p className="mt-3 text-sm font-medium text-rose-700">
