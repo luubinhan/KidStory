@@ -58,6 +58,14 @@ export const gamesV2 = [
     diamondReward: 0,
     thumbnailSrc: "https://luubinhan.github.io/KidStory/images/team-tiles-cover.jpg",
   },
+  {
+    id: "word-market",
+    name: "Word Market",
+    path: "/games-v2/word-market",
+    coinReward: 0,
+    diamondReward: 0,
+    thumbnailSrc: IMAGES_ACTIVITIES.flashcards,
+  },
 ] as const satisfies readonly GameV2[];
 
 export function getGameV2(id: string): GameV2 | undefined {

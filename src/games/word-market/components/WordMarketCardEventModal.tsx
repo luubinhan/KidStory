@@ -1,0 +1,96 @@
+import { cn } from "@/src/lib/utils";
+import type { PlayerView } from "../types";
+
+type WordMarketCardEventModalProps = {
+  view: PlayerView;
+  onContinue: () => void;
+  onOpenGiftExchange: () => void;
+};
+
+export function WordMarketCardEventModal({
+  view,
+  onContinue,
+  onOpenGiftExchange,
+}: WordMarketCardEventModalProps) {
+  const reveal = view.activeCardReveal;
+  if (!reveal) return null;
+
+  const isMyTurn = view.currentTurn === view.viewerId;
+
+  const accent =
+    reveal.kind === "event"
+      ? "border-purple-300 bg-purple-50/50"
+      : reveal.kind === "lucky_box"
+        ? "border-teal-300 bg-teal-50/50"
+        : "border-amber-300 bg-amber-50/50";
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+      <div
+        className={cn(
+          "w-full max-w-md rounded-3xl border-2 bg-white p-6 text-center shadow-2xl",
+          accent,
+        )}
+      >
+        <div className="text-6xl">{reveal.emoji}</div>
+        <h3 className="mt-3 text-2xl font-black text-slate-800">
+          {reveal.title}
+        </h3>
+        <p className="mt-2 text-sm text-slate-600">{reveal.description}</p>
+
+        {reveal.coinDelta !== 0 && (
+          <div
+            className={cn(
+              "mt-4 inline-block rounded-full px-4 py-1 text-sm font-black",
+              reveal.coinDelta > 0
+                ? "bg-emerald-100 text-emerald-700"
+                : "bg-rose-100 text-rose-700",
+            )}
+          >
+            {reveal.coinDelta > 0
+              ? `+${reveal.coinDelta} Coins 🪙`
+              : `${reveal.coinDelta} Coins 🪙`}
+          </div>
+        )}
+
+        <div className="mt-5 flex justify-center gap-2">
+          {isMyTurn ? (
+            reveal.triggersGiftExchange ? (
+              <>
+                <button
+                  type="button"
+                  onClick={onContinue}
+                  className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                >
+                  Skip Swap
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onContinue();
+                    onOpenGiftExchange();
+                  }}
+                  className="rounded-xl bg-purple-600 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-purple-700"
+                >
+                  🤝 Propose Card Swap
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={onContinue}
+                className="rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-extrabold text-white hover:bg-slate-800"
+              >
+                Continue
+              </button>
+            )
+          ) : (
+            <p className="text-xs font-semibold text-slate-400">
+              Waiting for {view.opponent.name} to continue...
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

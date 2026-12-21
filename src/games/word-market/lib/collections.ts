@@ -1,0 +1,71 @@
+import { MISSION_CARD_MAP } from "../data/missionCards";
+import { WORD_CARD_MAP } from "../data/wordCards";
+import type { MarketCategory, PlayerState } from "../types";
+
+export const CATEGORIES: readonly MarketCategory[] = [
+  "fruit",
+  "animal",
+  "toy",
+  "school",
+];
+
+export function getDistinctCardsByCategory(
+  wordCardIds: readonly string[],
+): Record<MarketCategory, string[]> {
+  const seen = new Set<string>();
+  const grouped: Record<MarketCategory, string[]> = {
+    fruit: [],
+    animal: [],
+    toy: [],
+    school: [],
+  };
+
+  for (const id of wordCardIds) {
+    if (seen.has(id)) continue;
+    const card = WORD_CARD_MAP[id];
+    if (!card) continue;
+    seen.add(id);
+    grouped[card.category].push(id);
+  }
+
+  return grouped;
+}
+
+export function getCompletedSetsByCategory(
+  wordCardIds: readonly string[],
+): Record<MarketCategory, number> {
+  const grouped = getDistinctCardsByCategory(wordCardIds);
+  return {
+    fruit: Math.floor(grouped.fruit.length / 3),
+    animal: Math.floor(grouped.animal.length / 3),
+    toy: Math.floor(grouped.toy.length / 3),
+    school: Math.floor(grouped.school.length / 3),
+  };
+}
+
+export function getTotalCompletedSets(wordCardIds: readonly string[]): number {
+  const byCategory = getCompletedSetsByCategory(wordCardIds);
+  return (
+    byCategory.fruit +
+    byCategory.animal +
+    byCategory.toy +
+    byCategory.school
+  );
+}
+
+export function isMissionSatisfied(
+  wordCardIds: readonly string[],
+  missionId: string,
+): boolean {
+  const mission = MISSION_CARD_MAP[missionId];
+  if (!mission) return false;
+  const owned = new Set(wordCardIds);
+  return mission.requiredWordIds.every((reqId) => owned.has(reqId));
+}
+
+export function getClaimableMissionIds(player: Pick<PlayerState, "wordCardIds" | "missionIds" | "completedMissionIds">): string[] {
+  const completed = new Set(player.completedMissionIds);
+  return player.missionIds.filter(
+    (id) => !completed.has(id) && isMissionSatisfied(player.wordCardIds, id),
+  );
+}

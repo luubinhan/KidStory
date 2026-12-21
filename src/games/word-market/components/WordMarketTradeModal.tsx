@@ -1,0 +1,331 @@
+import { useState } from "react";
+import { ArrowRightLeft, X } from "lucide-react";
+import { cn } from "@/src/lib/utils";
+import { WORD_CARD_MAP } from "../data/wordCards";
+import type { PlayerView } from "../types";
+
+type WordMarketTradeModalProps = {
+  view: PlayerView;
+  openComposer: boolean;
+  isGiftExchange: boolean;
+  onCloseComposer: () => void;
+  onProposeTrade: (payload: {
+    offeredCardIds: string[];
+    offeredCoins: number;
+    requestedCardIds: string[];
+    requestedCoins: number;
+    isGiftExchange?: boolean;
+  }) => void;
+  onRespondTrade: (accept: boolean) => void;
+};
+
+export function WordMarketTradeModal({
+  view,
+  openComposer,
+  isGiftExchange,
+  onCloseComposer,
+  onProposeTrade,
+  onRespondTrade,
+}: WordMarketTradeModalProps) {
+  const [offeredCardIds, setOfferedCardIds] = useState<string[]>([]);
+  const [requestedCardIds, setRequestedCardIds] = useState<string[]>([]);
+  const [offeredCoins, setOfferedCoins] = useState(0);
+  const [requestedCoins, setRequestedCoins] = useState(0);
+
+  const pending = view.pendingTrade;
+
+  // Incoming trade modal for the recipient
+  if (pending && pending.to === view.viewerId) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+        <div className="w-full max-w-md rounded-3xl border-2 border-sky-300 bg-white p-6 shadow-2xl">
+          <div className="mb-3 flex items-center gap-2">
+            <ArrowRightLeft className="h-5 w-5 text-sky-600" />
+            <h3 className="text-lg font-black text-slate-800">
+              Trade Offer from {view.opponent.name}
+            </h3>
+          </div>
+
+          <div className="space-y-3 rounded-2xl bg-slate-50 p-4 text-sm">
+            <div>
+              <p className="text-xs font-bold uppercase text-emerald-700">
+                You Receive:
+              </p>
+              <div className="mt-1 flex flex-wrap gap-1.5">
+                {pending.offeredCardIds.map((id) => {
+                  const card = WORD_CARD_MAP[id];
+                  return (
+                    <span
+                      key={id}
+                      className="rounded-lg bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-900"
+                    >
+                      {card?.emoji} {card?.word ?? id}
+                    </span>
+                  );
+                })}
+                {pending.offeredCoins > 0 && (
+                  <span className="rounded-lg bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">
+                    +{pending.offeredCoins} 🪙
+                  </span>
+                )}
+                {pending.offeredCardIds.length === 0 &&
+                  pending.offeredCoins === 0 && (
+                    <span className="text-xs text-slate-400">Nothing</span>
+                  )}
+              </div>
+            </div>
+
+            <div>
+              <p className="text-xs font-bold uppercase text-rose-700">
+                You Give:
+              </p>
+              <div className="mt-1 flex flex-wrap gap-1.5">
+                {pending.requestedCardIds.map((id) => {
+                  const card = WORD_CARD_MAP[id];
+                  return (
+                    <span
+                      key={id}
+                      className="rounded-lg bg-rose-100 px-2 py-1 text-xs font-bold text-rose-900"
+                    >
+                      {card?.emoji} {card?.word ?? id}
+                    </span>
+                  );
+                })}
+                {pending.requestedCoins > 0 && (
+                  <span className="rounded-lg bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">
+                    {pending.requestedCoins} 🪙
+                  </span>
+                )}
+                {pending.requestedCardIds.length === 0 &&
+                  pending.requestedCoins === 0 && (
+                    <span className="text-xs text-slate-400">Nothing</span>
+                  )}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-5 flex gap-2.5">
+            <button
+              type="button"
+              onClick={() => onRespondTrade(false)}
+              className="flex-1 rounded-xl border border-slate-300 bg-white py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-50"
+            >
+              Decline
+            </button>
+            <button
+              type="button"
+              onClick={() => onRespondTrade(true)}
+              className="flex-1 rounded-xl bg-emerald-500 py-2.5 text-sm font-extrabold text-white hover:bg-emerald-600"
+            >
+              Accept Trade
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Waiting banner for proposer
+  if (pending && pending.from === view.viewerId) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs">
+        <div className="w-full max-w-sm rounded-3xl border-2 border-sky-200 bg-white p-6 text-center shadow-xl">
+          <div className="text-4xl animate-bounce">🤝</div>
+          <h3 className="mt-2 text-lg font-black text-slate-800">
+            Trade Offer Sent!
+          </h3>
+          <p className="mt-1 text-xs text-slate-500">
+            Waiting for {view.opponent.name} to accept or decline...
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!openComposer) return null;
+
+  const toggleId = (list: string[], id: string, max?: number) => {
+    if (list.includes(id)) return list.filter((x) => x !== id);
+    if (max && list.length >= max) return [...list.slice(0, max - 1), id];
+    return [...list, id];
+  };
+
+  const canSubmit =
+    offeredCardIds.length > 0 ||
+    offeredCoins > 0 ||
+    requestedCardIds.length > 0 ||
+    requestedCoins > 0;
+
+  const handleSend = () => {
+    onProposeTrade({
+      offeredCardIds,
+      offeredCoins: isGiftExchange ? 0 : offeredCoins,
+      requestedCardIds,
+      requestedCoins: isGiftExchange ? 0 : requestedCoins,
+      isGiftExchange,
+    });
+    setOfferedCardIds([]);
+    setRequestedCardIds([]);
+    setOfferedCoins(0);
+    setRequestedCoins(0);
+    onCloseComposer();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+      <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl border-2 border-sky-200 bg-white p-5 shadow-2xl sm:p-6">
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="text-lg font-black text-slate-800">
+            🤝 {isGiftExchange ? "Gift Exchange (1-for-1 Swap)" : "Propose a Trade"}
+          </h3>
+          <button
+            type="button"
+            onClick={onCloseComposer}
+            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          {/* Your Offer */}
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+            <p className="text-xs font-extrabold uppercase text-slate-600">
+              You Offer
+            </p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {view.me.wordCardIds.length === 0 ? (
+                <span className="text-xs text-slate-400">No Word Cards</span>
+              ) : (
+                view.me.wordCardIds.map((id, idx) => {
+                  const card = WORD_CARD_MAP[id];
+                  const selected = offeredCardIds.includes(id);
+                  return (
+                    <button
+                      key={`${id}-${idx}`}
+                      type="button"
+                      onClick={() =>
+                        setOfferedCardIds((prev) =>
+                          toggleId(prev, id, isGiftExchange ? 1 : undefined),
+                        )
+                      }
+                      className={cn(
+                        "rounded-lg border px-2 py-1 text-xs font-bold transition",
+                        selected
+                          ? "border-sky-500 bg-sky-500 text-white"
+                          : "border-slate-200 bg-white text-slate-700",
+                      )}
+                    >
+                      {card?.emoji} {card?.word}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+
+            {!isGiftExchange && (
+              <div className="mt-3 flex items-center justify-between text-xs font-bold text-slate-600">
+                <span>Coins (max {view.me.coins}):</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={view.me.coins}
+                  value={offeredCoins}
+                  onChange={(e) =>
+                    setOfferedCoins(
+                      Math.min(
+                        view.me.coins,
+                        Math.max(0, Number(e.target.value) || 0),
+                      ),
+                    )
+                  }
+                  className="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center font-bold"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* You Request */}
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
+            <p className="text-xs font-extrabold uppercase text-slate-600">
+              You Request from {view.opponent.name}
+            </p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {view.opponent.wordCardIds.length === 0 ? (
+                <span className="text-xs text-slate-400">No Word Cards</span>
+              ) : (
+                view.opponent.wordCardIds.map((id, idx) => {
+                  const card = WORD_CARD_MAP[id];
+                  const selected = requestedCardIds.includes(id);
+                  return (
+                    <button
+                      key={`${id}-${idx}`}
+                      type="button"
+                      onClick={() =>
+                        setRequestedCardIds((prev) =>
+                          toggleId(prev, id, isGiftExchange ? 1 : undefined),
+                        )
+                      }
+                      className={cn(
+                        "rounded-lg border px-2 py-1 text-xs font-bold transition",
+                        selected
+                          ? "border-emerald-500 bg-emerald-500 text-white"
+                          : "border-slate-200 bg-white text-slate-700",
+                      )}
+                    >
+                      {card?.emoji} {card?.word}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+
+            {!isGiftExchange && (
+              <div className="mt-3 flex items-center justify-between text-xs font-bold text-slate-600">
+                <span>Coins (max {view.opponent.coins}):</span>
+                <input
+                  type="number"
+                  min={0}
+                  max={view.opponent.coins}
+                  value={requestedCoins}
+                  onChange={(e) =>
+                    setRequestedCoins(
+                      Math.min(
+                        view.opponent.coins,
+                        Math.max(0, Number(e.target.value) || 0),
+                      ),
+                    )
+                  }
+                  className="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center font-bold"
+                />
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-5 flex justify-end gap-2">
+          <button
+            type="button"
+            onClick={onCloseComposer}
+            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            disabled={!canSubmit}
+            onClick={handleSend}
+            className={cn(
+              "rounded-xl px-5 py-2 text-xs font-extrabold text-white shadow-sm",
+              canSubmit
+                ? "bg-sky-500 hover:bg-sky-600"
+                : "cursor-not-allowed bg-slate-300",
+            )}
+          >
+            Send Trade Offer
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,166 @@
+import { Volume2 } from "lucide-react";
+import { cn } from "@/src/lib/utils";
+import { CATEGORY_META } from "../data/boardSpaces";
+import { WORD_CARD_MAP } from "../data/wordCards";
+import { getEffectiveCardPrice } from "../lib/engine";
+import type { PlayerView } from "../types";
+
+type WordMarketShopModalProps = {
+  view: PlayerView;
+  onBuyCard: (cardId: string) => void;
+  onSkip: () => void;
+  onSpeakWord: (word: string) => void;
+};
+
+export function WordMarketShopModal({
+  view,
+  onBuyCard,
+  onSkip,
+  onSpeakWord,
+}: WordMarketShopModalProps) {
+  const offer = view.activeMarket;
+  if (!offer) return null;
+
+  const isMyTurn = view.currentTurn === view.viewerId;
+  const meta = CATEGORY_META[offer.category];
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+      <div className="w-full max-w-2xl rounded-3xl border-2 border-amber-200 bg-white p-5 shadow-2xl sm:p-6">
+        <div className="mb-4 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <span className="text-3xl">{meta.emoji}</span>
+            <div>
+              <h3 className={cn("text-xl font-black", meta.textClass)}>
+                {meta.name}
+              </h3>
+              <p className="text-xs text-slate-500">
+                {isMyTurn
+                  ? offer.blockedByClosed
+                    ? "This shop is closed right now!"
+                    : `Choose 1 Word Card to buy (Your balance: ${view.me.coins} coins)`
+                  : `${view.opponent.name} is shopping at ${meta.name}...`}
+              </p>
+            </div>
+          </div>
+          {isMyTurn && (
+            <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-black text-amber-800">
+              🪙 {view.me.coins}
+            </span>
+          )}
+        </div>
+
+        {offer.blockedByClosed ? (
+          <div className="rounded-2xl border-2 border-dashed border-purple-300 bg-purple-50 p-6 text-center">
+            <div className="text-4xl">🚪</div>
+            <p className="mt-2 text-base font-extrabold text-purple-900">
+              Market Closed!
+            </p>
+            <p className="mt-1 text-xs text-purple-700">
+              Because of the Market Closed event, you skip this purchase
+              opportunity.
+            </p>
+            {isMyTurn && (
+              <button
+                type="button"
+                onClick={onSkip}
+                className="mt-4 rounded-xl bg-purple-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-purple-700"
+              >
+                Continue
+              </button>
+            )}
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              {offer.drawnCardIds.map((cardId) => {
+                const card = WORD_CARD_MAP[cardId];
+                if (!card) return null;
+                const effectivePrice = isMyTurn
+                  ? getEffectiveCardPrice(card.price, view.me.buffs)
+                  : card.price;
+                const canAfford = isMyTurn && view.me.coins >= effectivePrice;
+                const alreadyOwned = view.me.wordCardIds.includes(card.id);
+
+                return (
+                  <div
+                    key={card.id}
+                    className={cn(
+                      "flex flex-col justify-between rounded-2xl border-2 p-3.5 text-center transition",
+                      meta.bgClass,
+                      meta.borderClass,
+                    )}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between text-[10px] font-bold">
+                        <span className="rounded-full bg-white/80 px-2 py-0.5 text-slate-700">
+                          ⭐ {card.value} pt{card.value === 1 ? "" : "s"}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onSpeakWord(card.word)}
+                          className="rounded-full bg-white/80 p-1 text-slate-600 hover:bg-white"
+                          title="Listen"
+                        >
+                          <Volume2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+
+                      <div className="my-2 text-5xl">{card.emoji}</div>
+                      <div className="text-base font-black tracking-wide text-slate-900">
+                        {card.word}
+                      </div>
+                      <div className="text-xs font-semibold text-slate-600">
+                        {card.vietnamese}
+                      </div>
+                      {alreadyOwned && isMyTurn && (
+                        <div className="mt-1 inline-block rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-bold text-slate-500">
+                          Already owned
+                        </div>
+                      )}
+                    </div>
+
+                    {isMyTurn && (
+                      <button
+                        type="button"
+                        disabled={!canAfford}
+                        onClick={() => onBuyCard(card.id)}
+                        className={cn(
+                          "mt-3 w-full rounded-xl px-3 py-2 text-xs font-extrabold shadow-xs transition",
+                          canAfford
+                            ? "bg-emerald-500 text-white hover:bg-emerald-600"
+                            : "cursor-not-allowed bg-slate-200 text-slate-400",
+                        )}
+                      >
+                        {effectivePrice === 0
+                          ? "Buy FREE! 🏷️"
+                          : `Buy • ${effectivePrice} 🪙`}
+                        {effectivePrice !== card.price && (
+                          <span className="ml-1 line-through opacity-75">
+                            {card.price}
+                          </span>
+                        )}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {isMyTurn && (
+              <div className="mt-4 flex justify-end">
+                <button
+                  type="button"
+                  onClick={onSkip}
+                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                >
+                  Skip Buying
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
