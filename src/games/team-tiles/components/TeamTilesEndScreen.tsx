@@ -47,16 +47,16 @@ export function TeamTilesEndScreen({
         <h2 className="text-2xl font-black text-slate-900">
           {tied ? "It’s a tie!" : "Final scores"}
         </h2>
-        <ol className="mt-5 space-y-2">
+        <div className="mt-5 space-y-2">
           {ranking.map((entry) => (
-            <li
+            <div
               key={entry.teamIndex}
               className="rounded-xl bg-orange-50 px-4 py-3 text-lg font-bold text-slate-800"
             >
               {entry.rank}. Team {entry.teamIndex + 1} — {entry.score}
-            </li>
+            </div>
           ))}
-        </ol>
+        </div>
         <button
           type="button"
           onClick={onPlayAgain}
