@@ -52,9 +52,6 @@ export function WordMarketMerchantBoard({
           <h3 className="text-base font-extrabold text-slate-800">
             {view.me.avatar} Your Merchant Board
           </h3>
-          <p className="text-xs text-slate-500">
-            Tap any Word Card to hear English pronunciation.
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -73,16 +70,6 @@ export function WordMarketMerchantBoard({
             <ArrowRightLeft className="h-3.5 w-3.5" />
             Trade
           </button>
-
-          {canEndTurn && (
-            <button
-              type="button"
-              onClick={onEndTurn}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-extrabold text-white shadow-sm hover:bg-emerald-600"
-            >
-              End Turn →
-            </button>
-          )}
         </div>
       </div>
 

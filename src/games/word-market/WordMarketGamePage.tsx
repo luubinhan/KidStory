@@ -151,6 +151,7 @@ export default function WordMarketGamePage() {
                 <WordMarketBoard
                   view={session.view}
                   onRollDice={handleRollDice}
+                  onEndTurn={() => session.sendIntent({ type: "END_TURN" })}
                 />
               </div>
 

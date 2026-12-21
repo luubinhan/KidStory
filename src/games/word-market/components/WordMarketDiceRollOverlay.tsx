@@ -165,11 +165,6 @@ export function WordMarketDiceRollOverlay({
               <span className="text-lg">{playerAvatar}</span>
               <span>{playerName}</span>
             </div>
-
-            <h3 className="mt-4 text-3xl font-black text-slate-800 sm:text-4xl">
-              {isSettled ? `🎉 You Rolled a ${target.face}!` : "🎲 Rolling Dice..."}
-            </h3>
-
             {/* 3D Perspective Stage */}
             <div
               className="relative my-14 flex flex-col items-center justify-center sm:my-16"
@@ -271,12 +266,6 @@ export function WordMarketDiceRollOverlay({
                 className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500"
               />
             </div>
-
-            <p className="mt-4 text-sm font-bold text-slate-500 sm:text-base">
-              {isSettled
-                ? `Moving ${target.face} space${target.face === 1 ? "" : "s"} clockwise...`
-                : "Good luck, young merchant!"}
-            </p>
           </motion.div>
         </motion.div>
       )}

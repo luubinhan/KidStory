@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import { Dices } from "lucide-react";
+import { ArrowRight, Dices } from "lucide-react";
 import { cn } from "@/src/lib/utils";
 import { BOARD_SPACES, CATEGORY_META } from "../data/boardSpaces";
 import type { BoardSpace, PlayerView } from "../types";
@@ -7,6 +7,7 @@ import type { BoardSpace, PlayerView } from "../types";
 type WordMarketBoardProps = {
   view: PlayerView;
   onRollDice: () => void;
+  onEndTurn: () => void;
 };
 
 function spaceClasses(space: BoardSpace): string {
@@ -32,9 +33,15 @@ function spaceClasses(space: BoardSpace): string {
   }
 }
 
-export function WordMarketBoard({ view, onRollDice }: WordMarketBoardProps) {
+export function WordMarketBoard({
+  view,
+  onRollDice,
+  onEndTurn,
+}: WordMarketBoardProps) {
   const isMyTurn = view.currentTurn === view.viewerId;
   const canRoll = isMyTurn && view.phase === "turn_roll" && !view.pendingTrade;
+  const canEndTurn =
+    isMyTurn && view.phase === "turn_manage" && !view.pendingTrade;
 
   return (
     <div className="mx-auto w-full max-w-[680px] rounded-3xl border-4 border-amber-300 bg-amber-50/90 p-2 shadow-xl sm:p-3">
@@ -142,26 +149,51 @@ export function WordMarketBoard({ view, onRollDice }: WordMarketBoardProps) {
               </div>
             )}
 
-            <button
-              type="button"
-              disabled={!canRoll}
-              onClick={onRollDice}
-              className={cn(
-                "inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-sm font-black shadow-md transition sm:px-6 sm:py-3 sm:text-base",
-                canRoll
-                  ? "cursor-pointer bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:scale-105 active:scale-95"
-                  : "cursor-not-allowed bg-slate-200 text-slate-500",
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {canRoll && (
+                <button
+                  type="button"
+                  disabled={!canRoll}
+                  onClick={onRollDice}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-black shadow-md transition sm:px-5 sm:py-2.5 sm:text-sm",
+                    canRoll
+                      ? "cursor-pointer bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:scale-105 active:scale-95"
+                      : "cursor-not-allowed bg-slate-200 text-slate-500",
+                  )}
+                >
+                  <Dices className="h-4 w-4 sm:h-5 sm:w-5" />
+                </button>
               )}
-            >
-              <Dices className="h-5 w-5" />
-              {canRoll
-                ? "Roll Dice!"
-                : isMyTurn
-                  ? view.phase === "turn_manage"
-                    ? "Manage / End Turn"
-                    : "Resolve Space..."
-                  : `Waiting for ${view.opponent.name}...`}
-            </button>
+              
+              {canEndTurn && (
+                <button
+                  type="button"
+                  disabled={!canEndTurn}
+                  onClick={onEndTurn}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-black shadow-md transition sm:px-5 sm:py-2.5 sm:text-sm",
+                    canEndTurn
+                      ? "cursor-pointer bg-gradient-to-r from-emerald-500 to-teal-500 text-white hover:scale-105 active:scale-95"
+                      : "cursor-not-allowed bg-slate-200 text-slate-500",
+                  )}
+                >
+                  End Turn
+                  <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />
+                </button>
+              )}
+              
+            </div>
+
+            {!canRoll && !canEndTurn && (
+              <p className="text-[11px] font-bold text-slate-500">
+                {!isMyTurn
+                  ? `Waiting for ${view.opponent.name}...`
+                  : view.pendingTrade
+                    ? "Waiting for trade response..."
+                    : "Resolve Space..."}
+              </p>
+            )}
           </div>
 
           {/* Compact Activity Log */}
