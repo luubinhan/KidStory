@@ -57,7 +57,7 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
   );
 
   const [myProfile, setMyProfile] = useState<MerchantProfile>({
-    name: "Merchant",
+    name: "Jumi",
     avatar: "🦊",
   });
   const [opponentProfile, setOpponentProfile] = useState<MerchantProfile | null>(
