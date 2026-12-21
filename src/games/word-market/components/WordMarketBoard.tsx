@@ -3,6 +3,7 @@ import { ArrowRight, Dices } from "lucide-react";
 import { cn } from "@/src/lib/utils";
 import { BOARD_SPACES, CATEGORY_META } from "../data/boardSpaces";
 import type { BoardSpace, PlayerView } from "../types";
+import DiceImage from '@/src/assets/dice.png';
 
 type WordMarketBoardProps = {
   view: PlayerView;
@@ -140,14 +141,6 @@ export function WordMarketBoard({
 
           {/* Dice & Action Area */}
           <div className="flex flex-col items-center gap-2">
-            {view.lastDiceRoll !== null && (
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-xs font-bold text-slate-700 shadow-xs">
-                <span>Last Roll:</span>
-                <span className="flex h-5 w-5 items-center justify-center rounded-md bg-amber-500 font-black text-white">
-                  {view.lastDiceRoll}
-                </span>
-              </div>
-            )}
 
             <div className="flex flex-wrap items-center justify-center gap-2">
               {canRoll && (
@@ -156,13 +149,13 @@ export function WordMarketBoard({
                   disabled={!canRoll}
                   onClick={onRollDice}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-black shadow-md transition sm:px-5 sm:py-2.5 sm:text-sm",
+                    "inline-flex items-center gap-1.5 transition",
                     canRoll
-                      ? "cursor-pointer bg-gradient-to-r from-amber-500 to-orange-500 text-white hover:scale-105 active:scale-95"
-                      : "cursor-not-allowed bg-slate-200 text-slate-500",
+                      ? "cursor-pointer hover:scale-105 active:scale-95"
+                      : "cursor-not-allowed",
                   )}
                 >
-                  <Dices className="h-4 w-4 sm:h-5 sm:w-5" />
+                  <img src={DiceImage} alt="Dice" className="h-14 w-14" />
                 </button>
               )}
               
