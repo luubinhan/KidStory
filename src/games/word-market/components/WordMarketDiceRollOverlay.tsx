@@ -11,7 +11,7 @@ type WordMarketDiceRollOverlayProps = {
 
 const ROLL_DURATION_MS = 4000;
 const REVEAL_DURATION_MS = 1000;
-const CUBE_SIZE = 136;
+const CUBE_SIZE = 176;
 const HALF_SIZE = CUBE_SIZE / 2;
 
 const PIP_POSITIONS: Record<number, readonly [number, number][]> = {
@@ -79,7 +79,7 @@ function CubeFace({ value, transform }: { value: number; transform: string }) {
         transform,
         backfaceVisibility: "hidden",
       }}
-      className="absolute inset-0 flex items-center justify-center rounded-2xl border-2 border-slate-200/90 bg-gradient-to-br from-white via-slate-50 to-slate-200/80 shadow-[inset_0_0_18px_rgba(15,23,42,0.12)]"
+      className="absolute inset-0 flex items-center justify-center rounded-3xl border-2 border-slate-200/90 bg-gradient-to-br from-white via-slate-50 to-slate-200/80 shadow-[inset_0_0_22px_rgba(15,23,42,0.12)]"
     >
       <svg viewBox="0 0 100 100" className="h-full w-full p-2.5">
         {pips.map(([cx, cy], idx) => (
@@ -153,43 +153,43 @@ export function WordMarketDiceRollOverlay({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/75 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex h-dvh w-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-amber-50 via-white to-orange-50 px-6 py-10 text-center"
         >
           <motion.div
-            initial={{ scale: 0.88, opacity: 0 }}
+            initial={{ scale: 0.92, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.92, opacity: 0 }}
-            className="flex w-full max-w-sm flex-col items-center rounded-3xl border-2 border-amber-300/70 bg-gradient-to-b from-amber-50 via-white to-orange-50 px-6 py-8 text-center shadow-2xl"
+            exit={{ scale: 0.96, opacity: 0 }}
+            className="flex w-full max-w-md flex-col items-center"
           >
-            <div className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-3.5 py-1 text-xs font-extrabold text-amber-800">
-              <span className="text-base">{playerAvatar}</span>
+            <div className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-4 py-1.5 text-sm font-extrabold text-amber-800">
+              <span className="text-lg">{playerAvatar}</span>
               <span>{playerName}</span>
             </div>
 
-            <h3 className="mt-3 text-2xl font-black text-slate-800">
+            <h3 className="mt-4 text-3xl font-black text-slate-800 sm:text-4xl">
               {isSettled ? `🎉 You Rolled a ${target.face}!` : "🎲 Rolling Dice..."}
             </h3>
 
             {/* 3D Perspective Stage */}
             <div
-              className="relative my-9 flex flex-col items-center justify-center"
-              style={{ perspective: 900 }}
+              className="relative my-14 flex flex-col items-center justify-center sm:my-16"
+              style={{ perspective: 1100 }}
             >
               {isSettled && (
                 <motion.div
                   initial={{ scale: 0.5, opacity: 0.85 }}
-                  animate={{ scale: 1.65, opacity: 0 }}
+                  animate={{ scale: 1.75, opacity: 0 }}
                   transition={{ duration: 0.75, ease: "easeOut" }}
-                  className="pointer-events-none absolute h-40 w-40 rounded-full bg-amber-400/50"
+                  className="pointer-events-none absolute h-56 w-56 rounded-full bg-amber-400/50"
                 />
               )}
 
               {/* Vertical Arc & Table Bounces */}
               <motion.div
                 key={`bounce-${rollKey}`}
-                initial={{ y: -90, scale: 0.8 }}
+                initial={{ y: -120, scale: 0.8 }}
                 animate={{
-                  y: [-90, 0, -52, 0, -24, 0, -8, 0],
+                  y: [-120, 0, -68, 0, -32, 0, -10, 0],
                   scale: [0.85, 1.03, 0.96, 1.01, 0.99, 1, 1, 1],
                 }}
                 transition={{
@@ -254,12 +254,12 @@ export function WordMarketDiceRollOverlay({
                   times: [0, 0.22, 0.4, 0.58, 0.72, 0.84, 0.92, 1],
                   ease: "easeOut",
                 }}
-                className="mt-7 h-5 w-36 rounded-full bg-slate-900/35 blur-md"
+                className="mt-10 h-6 w-48 rounded-full bg-slate-900/35 blur-md"
               />
             </div>
 
             {/* Progress Bar */}
-            <div className="h-2.5 w-full overflow-hidden rounded-full bg-amber-100">
+            <div className="h-3 w-full max-w-sm overflow-hidden rounded-full bg-amber-100">
               <motion.div
                 key={`bar-${rollKey}`}
                 initial={{ width: "0%" }}
@@ -272,7 +272,7 @@ export function WordMarketDiceRollOverlay({
               />
             </div>
 
-            <p className="mt-3 text-xs font-bold text-slate-500">
+            <p className="mt-4 text-sm font-bold text-slate-500 sm:text-base">
               {isSettled
                 ? `Moving ${target.face} space${target.face === 1 ? "" : "s"} clockwise...`
                 : "Good luck, young merchant!"}
