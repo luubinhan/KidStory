@@ -1,15 +1,9 @@
-import { ArrowRightLeft, BookOpen, CheckCircle2, Sparkles, Volume2 } from "lucide-react";
+import { ArrowRightLeft, CheckCircle2, Sparkles } from "lucide-react";
 import coinImg from "@/src/assets/coin.webp";
 import { cn } from "@/src/lib/utils";
-import { CATEGORY_META } from "../data/boardSpaces";
 import { MISSION_CARD_MAP } from "../data/missionCards";
 import { WORD_CARD_MAP } from "../data/wordCards";
-import {
-  CATEGORIES,
-  getClaimableMissionIds,
-  getCompletedSetsByCategory,
-  getDistinctCardsByCategory,
-} from "../lib/collections";
+import { getClaimableMissionIds } from "../lib/collections";
 import type { PlayerView } from "../types";
 import { WordCardVisual } from "./WordCardVisual";
 
@@ -35,8 +29,6 @@ export function WordMarketMerchantBoard({
     isMyTurn && (view.phase === "turn_roll" || view.phase === "turn_manage");
   const canEndTurn = isMyTurn && view.phase === "turn_manage" && !view.pendingTrade;
 
-  const grouped = getDistinctCardsByCategory(view.me.wordCardIds);
-  const setsByCat = getCompletedSetsByCategory(view.me.wordCardIds);
   const claimableMissions = new Set(getClaimableMissionIds(view.me));
 
   const activeBuffLabels: string[] = [];
@@ -88,62 +80,6 @@ export function WordMarketMerchantBoard({
           ))}
         </div>
       )}
-
-      {/* 4 Category Collection Trays */}
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        {CATEGORIES.map((cat) => {
-          const meta = CATEGORY_META[cat];
-          const cardIds = grouped[cat];
-          const completedSets = setsByCat[cat];
-
-          return (
-            <div
-              key={cat}
-              className={cn(
-                "rounded-2xl border-2 p-3",
-                meta.bgClass,
-                meta.borderClass,
-              )}
-            >
-              <div className="mb-2 flex items-center justify-between">
-                <span className={cn("text-xs font-extrabold", meta.textClass)}>
-                  {meta.emoji} {meta.name}
-                </span>
-                <span className="rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-bold text-slate-700">
-                  {cardIds.length} words • {completedSets} set
-                  {completedSets === 1 ? "" : "s"}
-                </span>
-              </div>
-
-              {cardIds.length === 0 ? (
-                <p className="py-2 text-xs italic text-slate-500/80">
-                  
-                </p>
-              ) : (
-                <div className="flex flex-wrap gap-1.5">
-                  {cardIds.map((id) => {
-                    const card = WORD_CARD_MAP[id];
-                    if (!card) return null;
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => onSpeakWord(card.word)}
-                        className="inline-flex items-center gap-1 rounded-xl border border-white/80 bg-white px-2 py-1 text-xs font-bold text-slate-800 shadow-xs hover:bg-slate-50"
-                        title={`${card.word} — ${card.vietnamese} (${card.value} pts)`}
-                      >
-                        <WordCardVisual card={card} imgClassName="h-4 w-4" />
-                        <span>{card.word}</span>
-                        <Volume2 className="h-3 w-3 text-slate-400" />
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
 
       {/* Private Mission Cards */}
       <div>
