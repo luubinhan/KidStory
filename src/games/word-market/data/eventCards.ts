@@ -46,7 +46,7 @@ export const EVENT_CARDS = [
     effect: "generous_customer",
     title: "Generous Customer",
     emoji: "🛍️",
-    description: "A happy customer tips you 2 extra coins!",
+    description: "Khách hàng thân thiết tặng bạn 2 đồng!",
     isKeptForLater: false,
   },
   {
@@ -54,7 +54,7 @@ export const EVENT_CARDS = [
     effect: "price_increase",
     title: "Price Increase",
     emoji: "📈",
-    description: "Busy market day! Your next Word Card purchase costs 1 coin more.",
+    description: "Lần mua Thẻ Từ tiếp theo của bạn sẽ tốn thêm 1 đồng xu.",
     isKeptForLater: true,
   },
   {

@@ -124,4 +124,5 @@ Mini-games hub at `/games-v2` (Fishing, Hungry Dog). `GameQuestion` / `GameTopic
 | `.cursor/rules/practice-sessions.mdc` | Practice hooks and session components |
 | `.cursor/rules/word-audio.mdc` | Word/MP3 playback + audio URL caching |
 | `.cursor/skills/kidstory-game-question-data/` | Adding game quiz questions |
+| `src/games/word-market/ENGINE.md` | Word Market rules engine: phases, intents, cards, buffs, trading, scoring |
 | `docs/superpowers/` | Design specs and implementation plans (historical reference) |
