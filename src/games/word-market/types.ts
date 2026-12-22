@@ -17,6 +17,7 @@ export type BoardSpace = {
   category?: MarketCategory;
   label: string;
   emoji: string;
+  image?: string;
   row: number;
   col: number;
 };

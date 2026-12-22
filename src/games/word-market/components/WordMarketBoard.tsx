@@ -58,7 +58,7 @@ export function WordMarketBoard({
       <div
         className="grid aspect-square w-full grid-cols-8 grid-rows-8 gap-1 sm:gap-1.5"
       >
-        {BOARD_SPACES.map((space) => {
+        {BOARD_SPACES.map((space: BoardSpace) => {
           const hasMe = activeMePos === space.index;
           const hasOpp = activeOppPos === space.index;
 
@@ -68,20 +68,28 @@ export function WordMarketBoard({
               style={{
                 gridRowStart: space.row + 1,
                 gridColumnStart: space.col + 1,
+                ...(space.image
+                  ? { backgroundImage: `url(${space.image})` }
+                  : undefined),
               }}
               className={cn(
                 "relative flex flex-col items-center justify-center rounded-xl border-2 p-0.5 text-center shadow-xs transition",
                 spaceClasses(space),
+                space.image && "bg-cover bg-center",
                 (hasMe || hasOpp) && "ring-2 ring-slate-800/40",
               )}
               title={`${space.label} (#${space.index + 1})`}
             >
-              <span className="text-base leading-none sm:text-xl">
-                {space.emoji}
-              </span>
-              <span className="mt-0.5 hidden text-[9px] font-extrabold uppercase leading-tight sm:block">
-                {space.label}
-              </span>
+              {!space.image && (
+                <>
+                  <span className="text-base leading-none sm:text-xl">
+                    {space.emoji}
+                  </span>
+                  <span className="mt-0.5 hidden text-[9px] font-extrabold uppercase leading-tight sm:block">
+                    {space.label}
+                  </span>
+                </>
+              )}
 
               {(hasMe || hasOpp) && (
                 <div className="absolute -bottom-1.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-0.5">
