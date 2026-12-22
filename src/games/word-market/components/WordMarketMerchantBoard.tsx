@@ -44,8 +44,11 @@ export function WordMarketMerchantBoard({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <h3 className="text-base font-extrabold text-slate-800">
-            {view.me.avatar} Your Assets
+            {view.me.avatar} Your Mission 🎯
           </h3>
+        </div>
+        <div>
+          Opponent completed: {view.opponent.completedMissionIds.length}/2
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -83,15 +86,6 @@ export function WordMarketMerchantBoard({
 
       {/* Private Mission Cards */}
       <div>
-        <div className="mb-2 flex items-center justify-between">
-          <h4 className="text-xs font-extrabold uppercase tracking-wider text-amber-800">
-            🎯 Your Mission
-          </h4>
-          <span className="text-[11px] font-semibold text-slate-400">
-            Opponent completed: {view.opponent.completedMissionIds.length}/2
-          </span>
-        </div>
-
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
           {view.me.missionIds.map((missionId) => {
             const mission = MISSION_CARD_MAP[missionId];
