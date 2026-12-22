@@ -241,35 +241,6 @@ export default function WordMarketGamePage() {
         open={rulesOpen}
         onClose={() => setRulesOpen(false)}
       />
-
-      {/* Same-Device Pass & Play Handoff Overlay (protects secret missions) */}
-      {session.isLocalMode &&
-        session.localHandoff &&
-        session.view &&
-        session.view.phase !== "ended" && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/75 p-4 backdrop-blur-md">
-            <div className="w-full max-w-sm rounded-3xl border-2 border-amber-300 bg-white p-6 text-center shadow-2xl">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-amber-600">
-                Pass the Device
-              </p>
-              <div className="mt-3 text-6xl">{session.localHandoff.avatar}</div>
-              <h3 className="mt-2 text-2xl font-black text-slate-800">
-                {session.localHandoff.name}&apos;s Turn!
-              </h3>
-              <p className="mt-1 text-xs text-slate-500">
-                Hand the device to {session.localHandoff.name} so their secret
-                Mission Cards stay private.
-              </p>
-              <button
-                type="button"
-                onClick={session.dismissLocalHandoff}
-                className="mt-5 cursor-pointer w-full rounded-2xl bg-emerald-500 px-5 py-3 text-sm font-extrabold text-white shadow-md hover:bg-emerald-600"
-              >
-                I&apos;m {session.localHandoff.name} — Ready!
-              </button>
-            </div>
-          </div>
-        )}
     </div>
   );
 }

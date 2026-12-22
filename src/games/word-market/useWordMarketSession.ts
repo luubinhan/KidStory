@@ -51,7 +51,6 @@ export function speakEnglishWord(text: string): void {
 export function useWordMarketSession(initialRoomFromUrl: string | null) {
   const [role, setRole] = useState<PlayerId | null>(null);
   const [isLocalMode, setIsLocalMode] = useState(false);
-  const [localHandoff, setLocalHandoff] = useState<MerchantProfile | null>(null);
   const [status, setStatus] = useState<ConnectionStatus>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [roomCode, setRoomCode] = useState<string>(
@@ -186,7 +185,6 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
       cleanupTransports();
       isLocalModeRef.current = false;
       setIsLocalMode(false);
-      setLocalHandoff(null);
       const cleanedProfile = {
         name: profile.name.trim() || "Merchant 1",
         avatar: profile.avatar,
@@ -242,7 +240,6 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
       cleanupTransports();
       isLocalModeRef.current = false;
       setIsLocalMode(false);
-      setLocalHandoff(null);
       const cleanedProfile = {
         name: profile.name.trim() || "Merchant 2",
         avatar: profile.avatar,
@@ -329,17 +326,9 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
       authStateRef.current = initial;
       setAuthState(initial);
       setView(sanitizeView(initial, initial.currentTurn));
-      setLocalHandoff({
-        name: initial.players[initial.currentTurn].name,
-        avatar: initial.players[initial.currentTurn].avatar,
-      });
     },
     [cleanupTransports],
   );
-
-  const dismissLocalHandoff = useCallback(() => {
-    setLocalHandoff(null);
-  }, []);
 
   const startGame = useCallback(() => {
     if (isLocalModeRef.current && opponentProfileRef.current) {
@@ -376,13 +365,6 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
         const next = reduceWordMarket(current, actorId, intent);
         if (next !== current) {
           broadcastState(next);
-          if (intent.type === "END_TURN" && next.phase !== "ended") {
-            const nextPlayer = next.players[next.currentTurn];
-            setLocalHandoff({
-              name: nextPlayer.name,
-              avatar: nextPlayer.avatar,
-            });
-          }
           if (next.phase === "ended" || intent.type === "CLAIM_MISSION") {
             playCelebrationSound();
           }
@@ -417,7 +399,6 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
     cleanupTransports();
     isLocalModeRef.current = false;
     setIsLocalMode(false);
-    setLocalHandoff(null);
     setRole(null);
     setStatus("idle");
     setErrorMessage(null);
@@ -462,8 +443,6 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
   return {
     role,
     isLocalMode,
-    localHandoff,
-    dismissLocalHandoff,
     status,
     errorMessage,
     roomCode,

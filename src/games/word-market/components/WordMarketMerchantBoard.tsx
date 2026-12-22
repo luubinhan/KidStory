@@ -50,7 +50,7 @@ export function WordMarketMerchantBoard({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
           <h3 className="text-base font-extrabold text-slate-800">
-            {view.me.avatar} Your Merchant Board
+            {view.me.avatar} Your Assets
           </h3>
         </div>
 

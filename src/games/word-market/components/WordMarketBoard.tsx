@@ -105,40 +105,10 @@ export function WordMarketBoard({
         {/* Central 6x6 Illustrated Market Town */}
         <div
           style={{ gridRow: "2 / 8", gridColumn: "2 / 8" }}
-          className="flex flex-col items-center justify-between rounded-2xl border-2 border-amber-200 bg-gradient-to-b from-sky-50 via-amber-50/70 to-emerald-50 p-3 text-center shadow-inner sm:p-4"
+          className="flex flex-col items-center justify-center rounded-2xl border-2 border-amber-200 bg-gradient-to-b from-sky-50 via-amber-50/70 to-emerald-50 p-3 text-center shadow-inner sm:p-4"
         >
-          {/* Town Sign */}
-          <div>
-            <h2 className="mt-1 text-lg font-black tracking-tight text-amber-900 sm:text-2xl">
-              🏪 WORD MARKET
-            </h2>
-          </div>
-
-          {/* 4 Mini Stalls */}
-          <div className="grid w-full max-w-xs grid-cols-4 gap-1.5">
-            {(["fruit", "animal", "toy", "school"] as const).map((cat) => {
-              const meta = CATEGORY_META[cat];
-              return (
-                <div
-                  key={cat}
-                  className={cn(
-                    "rounded-xl border px-1 py-1.5 text-center",
-                    meta.bgClass,
-                    meta.borderClass,
-                  )}
-                >
-                  <div className="text-base sm:text-lg">{meta.emoji}</div>
-                  <div className={cn("text-[9px] font-extrabold", meta.textClass)}>
-                    {meta.shortName}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
           {/* Dice & Action Area */}
           <div className="flex flex-col items-center gap-2">
-
             <div className="flex flex-wrap items-center justify-center gap-2">
               {canRoll && (
                 <button
@@ -184,15 +154,6 @@ export function WordMarketBoard({
                     : "Resolve Space..."}
               </p>
             )}
-          </div>
-
-          {/* Compact Activity Log */}
-          <div className="w-full rounded-xl bg-white/80 p-2 text-left text-[11px] text-slate-600 shadow-xs">
-            {view.log.slice(0, 3).map((entry) => (
-              <p key={entry.id} className="truncate leading-relaxed">
-                {entry.text}
-              </p>
-            ))}
           </div>
         </div>
       </div>

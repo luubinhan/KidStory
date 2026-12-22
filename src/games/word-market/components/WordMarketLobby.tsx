@@ -204,9 +204,6 @@ export function WordMarketLobby({
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="rounded-3xl border-2 border-amber-200 bg-white/95 p-6 shadow-xl">
         <div className="mb-5 text-center">
-          <span className="inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-amber-700">
-            2-Player Vocabulary Board Game
-          </span>
           <h1 className="mt-2 text-3xl font-black text-slate-800">
             🏪 WORD MARKET
           </h1>
@@ -222,27 +219,27 @@ export function WordMarketLobby({
             type="button"
             onClick={() => setLobbyTab("same_device")}
             className={cn(
-              "flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-extrabold transition sm:text-sm",
+              "flex items-center cursor-pointer justify-center gap-2 rounded-xl py-2.5 text-xs font-extrabold transition sm:text-sm",
               lobbyTab === "same_device"
                 ? "bg-white text-emerald-700 shadow-sm"
                 : "text-slate-500 hover:text-slate-700",
             )}
           >
             <Smartphone className="h-4 w-4" />
-            Same Device (Pass &amp; Play)
+            Same Device
           </button>
           <button
             type="button"
             onClick={() => setLobbyTab("online")}
             className={cn(
-              "flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-extrabold transition sm:text-sm",
+              "flex items-center cursor-pointer justify-center gap-2 rounded-xl py-2.5 text-xs font-extrabold transition sm:text-sm",
               lobbyTab === "online"
                 ? "bg-white text-amber-700 shadow-sm"
                 : "text-slate-500 hover:text-slate-700",
             )}
           >
             <Globe className="h-4 w-4" />
-            Online (2 Devices)
+            Online
           </button>
         </div>
 
@@ -323,7 +320,7 @@ export function WordMarketLobby({
             <button
               type="button"
               onClick={() => onStartLocalGame(player1, player2, settings)}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-5 py-3.5 text-base font-extrabold text-white shadow-md transition hover:bg-emerald-600"
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-5 py-3.5 text-base font-extrabold text-white shadow-md transition hover:bg-emerald-600"
             >
               <Play className="h-5 w-5 fill-current" />
               Start
@@ -334,7 +331,7 @@ export function WordMarketLobby({
             {/* Online Profile setup */}
             <div className="mb-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
-                Your Merchant Name &amp; Avatar
+                Your Name &amp; Avatar
               </label>
               <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <input
@@ -382,17 +379,13 @@ export function WordMarketLobby({
                   <h3 className="text-base font-extrabold text-amber-900">
                     Create a Room
                   </h3>
-                  <p className="mt-1 text-xs text-amber-800/80">
-                    Host a new Word Market game and share the room code or
-                    invite link with Player 2.
-                  </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onCreateRoom(myProfile, settings)}
-                  className="mt-4 w-full rounded-xl bg-amber-500 px-4 py-3 text-sm font-extrabold text-white shadow-sm hover:bg-amber-600"
+                  className="mt-4 w-full cursor-pointer rounded-xl bg-amber-500 px-4 py-3 text-sm font-extrabold text-white shadow-sm hover:bg-amber-600"
                 >
-                  🏪 Create Room (Host)
+                  Create
                 </button>
               </div>
 
@@ -402,10 +395,6 @@ export function WordMarketLobby({
                   <h3 className="text-base font-extrabold text-sky-900">
                     Join a Room
                   </h3>
-                  <p className="mt-1 text-xs text-sky-800/80">
-                    Enter the 6-character code from your friend to join their
-                    board.
-                  </p>
                   <input
                     type="text"
                     maxLength={8}
@@ -414,15 +403,15 @@ export function WordMarketLobby({
                       setJoinInput(normalizeRoomCode(e.target.value))
                     }
                     placeholder="ROOM CODE"
-                    className="mt-3 w-full rounded-xl border border-sky-300 bg-white px-3 py-2 text-center font-mono text-base font-black tracking-[0.2em] text-slate-800 uppercase outline-none focus:border-sky-500"
+                    className="mt-3 w-full cursor-pointer rounded-xl border border-sky-300 bg-white px-3 py-2 text-center font-mono text-base font-black tracking-[0.2em] text-slate-800 uppercase outline-none focus:border-sky-500"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={() => onJoinRoom(joinInput, myProfile)}
-                  className="mt-3 w-full rounded-xl bg-sky-500 px-4 py-3 text-sm font-extrabold text-white shadow-sm hover:bg-sky-600"
+                  className="mt-3 w-full cursor-pointer rounded-xl bg-sky-500 px-4 py-3 text-sm font-extrabold text-white shadow-sm hover:bg-sky-600"
                 >
-                  🚪 Join Room (Guest)
+                  Join
                 </button>
               </div>
             </div>
@@ -450,7 +439,7 @@ function WinModePicker({
           type="button"
           onClick={() => onChange({ ...settings, winMode: "collection_race" })}
           className={cn(
-            "rounded-xl border-2 p-2.5 text-left text-xs font-bold transition",
+            "rounded-xl cursor-pointer border-2 p-2.5 text-left text-xs font-bold transition",
             settings.winMode === "collection_race"
               ? "border-amber-500 bg-amber-50 text-amber-900"
               : "border-slate-200 bg-white text-slate-600 hover:border-slate-300",
@@ -465,7 +454,7 @@ function WinModePicker({
           type="button"
           onClick={() => onChange({ ...settings, winMode: "timed" })}
           className={cn(
-            "rounded-xl border-2 p-2.5 text-left text-xs font-bold transition",
+            "rounded-xl cursor-pointer border-2 p-2.5 text-left text-xs font-bold transition",
             settings.winMode === "timed"
               ? "border-amber-500 bg-amber-50 text-amber-900"
               : "border-slate-200 bg-white text-slate-600 hover:border-slate-300",
@@ -489,7 +478,7 @@ function WinModePicker({
               type="button"
               onClick={() => onChange({ ...settings, timeLimitMinutes: mins })}
               className={cn(
-                "rounded-lg px-3 py-1 text-xs font-bold",
+                "rounded-lg cursor-pointer px-3 py-1 text-xs font-bold",
                 settings.timeLimitMinutes === mins
                   ? "bg-amber-500 text-white"
                   : "border border-slate-200 bg-white text-slate-600",
