@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Volume2 } from "lucide-react";
 import coinImg from "@/src/assets/coin.webp";
 import { cn } from "@/src/lib/utils";
@@ -21,6 +22,20 @@ export function WordMarketShopModal({
   onSpeakWord,
 }: WordMarketShopModalProps) {
   const offer = view.activeMarket;
+  const isOpen = Boolean(offer);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [isOpen]);
+
   if (!offer) return null;
 
   const isMyTurn = view.currentTurn === view.viewerId;
