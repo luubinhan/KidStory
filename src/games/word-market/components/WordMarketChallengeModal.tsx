@@ -144,7 +144,7 @@ export function WordMarketChallengeModal({
               className="cursor-pointer mt-2 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-orange-700 shadow-xs hover:bg-orange-100"
             >
               <Volume2 className="h-3.5 w-3.5" />
-              Listen to word
+              Listen
             </button>
 
             {/* Letter slots */}

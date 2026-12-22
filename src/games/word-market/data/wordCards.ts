@@ -141,9 +141,7 @@ export const WORD_CARDS = [
   { id: "school-crayon", word: "CRAYON", vietnamese: "Bút sáp màu", category: "school", emoji: "🖍️", price: 2, value: 2 },
   { id: "school-scissors", word: "SCISSORS", vietnamese: "Cái kéo", category: "school", emoji: "✂️", price: 2, value: 2 },
   { id: "school-glue", word: "GLUE", vietnamese: "Hồ dán", category: "school", emoji: "🧴", price: 2, value: 2 },
-  { id: "school-desk", word: "DESK", vietnamese: "Bàn học", category: "school", emoji: "🪑", price: 2, value: 2 },
   { id: "school-chair", word: "CHAIR", vietnamese: "Cái ghế", category: "school", emoji: "🛋️", price: 3, value: 3 },
-  { id: "school-sharpener", word: "SHARPENER", vietnamese: "Gọt bút chì", category: "school", emoji: "🔪", price: 3, value: 3 },
 ] as const satisfies readonly WordCard[];
 
 export const WORD_CARD_MAP: Record<string, WordCard> = Object.fromEntries(
