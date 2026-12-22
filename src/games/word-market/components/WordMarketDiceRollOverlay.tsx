@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
+import diceRollUrl from "../../../assets/sound/dice.mp3";
+import { prefetchAudioUrls, resolveAudioSrc } from "../../../lib/audioUrlCache";
 
 type WordMarketDiceRollOverlayProps = {
   open: boolean;
@@ -9,7 +11,7 @@ type WordMarketDiceRollOverlayProps = {
   onFinish: () => void;
 };
 
-const ROLL_DURATION_MS = 4000;
+const ROLL_DURATION_MS = 3000;
 const REVEAL_DURATION_MS = 1000;
 const CUBE_SIZE = 176;
 const HALF_SIZE = CUBE_SIZE / 2;
@@ -112,6 +114,35 @@ export function WordMarketDiceRollOverlay({
 }: WordMarketDiceRollOverlayProps) {
   const [isSettled, setIsSettled] = useState(false);
   const [rollKey, setRollKey] = useState(0);
+
+  useEffect(() => {
+    prefetchAudioUrls([diceRollUrl]);
+  }, []);
+
+  useEffect(() => {
+    if (!open || typeof window === "undefined") return;
+    let cancelled = false;
+    let audio: HTMLAudioElement | null = null;
+
+    void (async () => {
+      try {
+        const src = await resolveAudioSrc(diceRollUrl);
+        if (cancelled) return;
+        audio = new Audio(src);
+        await audio.play();
+      } catch {
+        // ignore blocked or failed playback
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+      if (audio) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+    };
+  }, [open]);
 
   useEffect(() => {
     if (!open) {

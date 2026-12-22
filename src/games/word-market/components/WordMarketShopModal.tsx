@@ -1,4 +1,5 @@
 import { Volume2 } from "lucide-react";
+import coinImg from "@/src/assets/coin.webp";
 import { cn } from "@/src/lib/utils";
 import { CATEGORY_META } from "../data/boardSpaces";
 import { WORD_CARD_MAP } from "../data/wordCards";
@@ -38,14 +39,15 @@ export function WordMarketShopModal({
                 {isMyTurn
                   ? offer.blockedByClosed
                     ? "This shop is closed right now!"
-                    : `Choose 1 Word Card to buy (Your balance: ${view.me.coins} coins)`
+                    : ""
                   : `${view.opponent.name} is shopping at ${meta.name}...`}
               </p>
             </div>
           </div>
           {isMyTurn && (
-            <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-black text-amber-800">
-              🪙 {view.me.coins}
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3 py-1 text-sm font-black text-amber-800">
+              <img src={coinImg} alt="coin" className="h-4 w-4 object-contain" />
+              {view.me.coins}
             </span>
           )}
         </div>
@@ -93,13 +95,10 @@ export function WordMarketShopModal({
                   >
                     <div>
                       <div className="flex items-center justify-between text-[10px] font-bold">
-                        <span className="rounded-full bg-white/80 px-2 py-0.5 text-slate-700">
-                          ⭐ {card.value} pt{card.value === 1 ? "" : "s"}
-                        </span>
                         <button
                           type="button"
                           onClick={() => onSpeakWord(card.word)}
-                          className="rounded-full bg-white/80 p-1 text-slate-600 hover:bg-white"
+                          className="cursor-pointer rounded-full bg-white/80 p-1 text-slate-600 hover:bg-white"
                           title="Listen"
                         >
                           <Volume2 className="h-3.5 w-3.5" />
@@ -109,9 +108,6 @@ export function WordMarketShopModal({
                       <div className="my-2 text-5xl">{card.emoji}</div>
                       <div className="text-base font-black tracking-wide text-slate-900">
                         {card.word}
-                      </div>
-                      <div className="text-xs font-semibold text-slate-600">
-                        {card.vietnamese}
                       </div>
                       {alreadyOwned && isMyTurn && (
                         <div className="mt-1 inline-block rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-bold text-slate-500">
@@ -126,15 +122,20 @@ export function WordMarketShopModal({
                         disabled={!canAfford}
                         onClick={() => onBuyCard(card.id)}
                         className={cn(
-                          "mt-3 w-full rounded-xl px-3 py-2 text-xs font-extrabold shadow-xs transition",
+                          "mt-3 cursor-pointer inline-flex w-full items-center justify-center gap-1 rounded-xl px-3 py-2 text-l font-extrabold shadow-xs transition",
                           canAfford
                             ? "bg-emerald-500 text-white hover:bg-emerald-600"
                             : "cursor-not-allowed bg-slate-200 text-slate-400",
                         )}
                       >
-                        {effectivePrice === 0
-                          ? "Buy FREE! 🏷️"
-                          : `Buy • ${effectivePrice} 🪙`}
+                        {effectivePrice === 0 ? (
+                          "Buy FREE! 🏷️"
+                        ) : (
+                          <>
+                            <span>Buy • {effectivePrice}</span>
+                            <img src={coinImg} alt="coin" className="h-3.5 w-3.5 object-contain" />
+                          </>
+                        )}
                         {effectivePrice !== card.price && (
                           <span className="ml-1 line-through opacity-75">
                             {card.price}
@@ -152,7 +153,7 @@ export function WordMarketShopModal({
                 <button
                   type="button"
                   onClick={onSkip}
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                  className="rounded-xl cursor-pointer w-full border border-slate-300 bg-white px-4 py-2 text-l font-bold text-slate-600 hover:bg-slate-50"
                 >
                   Skip Buying
                 </button>

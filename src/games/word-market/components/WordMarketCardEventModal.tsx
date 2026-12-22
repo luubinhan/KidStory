@@ -1,3 +1,4 @@
+import coinImg from "@/src/assets/coin.webp";
 import { cn } from "@/src/lib/utils";
 import type { PlayerView } from "../types";
 
@@ -32,7 +33,17 @@ export function WordMarketCardEventModal({
           accent,
         )}
       >
-        <div className="text-6xl">{reveal.emoji}</div>
+        <div className="text-6xl">
+          {reveal.emoji === "🪙" ? (
+            <img
+              src={coinImg}
+              alt="coin"
+              className="mx-auto h-16 w-16 object-contain"
+            />
+          ) : (
+            reveal.emoji
+          )}
+        </div>
         <h3 className="mt-3 text-2xl font-black text-slate-800">
           {reveal.title}
         </h3>
@@ -41,15 +52,18 @@ export function WordMarketCardEventModal({
         {reveal.coinDelta !== 0 && (
           <div
             className={cn(
-              "mt-4 inline-block rounded-full px-4 py-1 text-sm font-black",
+              "mt-4 inline-flex items-center gap-1.5 rounded-full px-4 py-1 text-sm font-black",
               reveal.coinDelta > 0
                 ? "bg-emerald-100 text-emerald-700"
                 : "bg-rose-100 text-rose-700",
             )}
           >
-            {reveal.coinDelta > 0
-              ? `+${reveal.coinDelta} Coins 🪙`
-              : `${reveal.coinDelta} Coins 🪙`}
+            <span>
+              {reveal.coinDelta > 0
+                ? `+${reveal.coinDelta} Coins`
+                : `${reveal.coinDelta} Coins`}
+            </span>
+            <img src={coinImg} alt="coin" className="h-4 w-4 object-contain" />
           </div>
         )}
 
@@ -60,7 +74,7 @@ export function WordMarketCardEventModal({
                 <button
                   type="button"
                   onClick={onContinue}
-                  className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                  className="cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
                 >
                   Skip Swap
                 </button>
@@ -70,7 +84,7 @@ export function WordMarketCardEventModal({
                     onContinue();
                     onOpenGiftExchange();
                   }}
-                  className="rounded-xl bg-purple-600 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-purple-700"
+                  className="cursor-pointer rounded-xl bg-purple-600 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-purple-700"
                 >
                   🤝 Propose Card Swap
                 </button>
@@ -79,7 +93,7 @@ export function WordMarketCardEventModal({
               <button
                 type="button"
                 onClick={onContinue}
-                className="rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-extrabold text-white hover:bg-slate-800"
+                className="cursor-pointer rounded-xl bg-slate-900 px-6 py-2.5 text-sm font-extrabold text-white hover:bg-slate-800"
               >
                 Continue
               </button>

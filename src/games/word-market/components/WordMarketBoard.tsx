@@ -7,6 +7,9 @@ import DiceImage from '@/src/assets/dice.png';
 
 type WordMarketBoardProps = {
   view: PlayerView;
+  mePosition?: number;
+  opponentPosition?: number;
+  isMoving?: boolean;
   onRollDice: () => void;
   onEndTurn: () => void;
 };
@@ -36,13 +39,19 @@ function spaceClasses(space: BoardSpace): string {
 
 export function WordMarketBoard({
   view,
+  mePosition,
+  opponentPosition,
+  isMoving = false,
   onRollDice,
   onEndTurn,
 }: WordMarketBoardProps) {
   const isMyTurn = view.currentTurn === view.viewerId;
-  const canRoll = isMyTurn && view.phase === "turn_roll" && !view.pendingTrade;
+  const canRoll =
+    isMyTurn && view.phase === "turn_roll" && !view.pendingTrade && !isMoving;
   const canEndTurn =
-    isMyTurn && view.phase === "turn_manage" && !view.pendingTrade;
+    isMyTurn && view.phase === "turn_manage" && !view.pendingTrade && !isMoving;
+  const activeMePos = mePosition ?? view.me.position;
+  const activeOppPos = opponentPosition ?? view.opponent.position;
 
   return (
     <div className="mx-auto w-full max-w-[680px] rounded-3xl border-4 border-amber-300 bg-amber-50/90 p-2 shadow-xl sm:p-3">
@@ -50,8 +59,8 @@ export function WordMarketBoard({
         className="grid aspect-square w-full grid-cols-8 grid-rows-8 gap-1 sm:gap-1.5"
       >
         {BOARD_SPACES.map((space) => {
-          const hasMe = view.me.position === space.index;
-          const hasOpp = view.opponent.position === space.index;
+          const hasMe = activeMePos === space.index;
+          const hasOpp = activeOppPos === space.index;
 
           return (
             <div
@@ -78,8 +87,8 @@ export function WordMarketBoard({
                 <div className="absolute -bottom-1.5 left-1/2 z-10 flex -translate-x-1/2 items-center gap-0.5">
                   {hasMe && (
                     <motion.span
-                      layoutId="wm-pawn-me"
-                      transition={{ type: "spring", stiffness: 360, damping: 24 }}
+                      layoutId={`wm-pawn-${view.me.id}`}
+                      transition={{ type: "spring", stiffness: 420, damping: 26 }}
                       className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-emerald-600 bg-white text-2xl shadow-md"
                       title={view.me.name}
                     >
@@ -88,8 +97,8 @@ export function WordMarketBoard({
                   )}
                   {hasOpp && (
                     <motion.span
-                      layoutId="wm-pawn-opp"
-                      transition={{ type: "spring", stiffness: 360, damping: 24 }}
+                      layoutId={`wm-pawn-${view.opponent.id}`}
+                      transition={{ type: "spring", stiffness: 420, damping: 26 }}
                       className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-sky-600 bg-white text-2xl shadow-md"
                       title={view.opponent.name}
                     >
@@ -147,11 +156,13 @@ export function WordMarketBoard({
 
             {!canRoll && !canEndTurn && (
               <p className="text-[11px] font-bold text-slate-500">
-                {!isMyTurn
-                  ? `Waiting for ${view.opponent.name}...`
-                  : view.pendingTrade
-                    ? "Waiting for trade response..."
-                    : "Resolve Space..."}
+                {isMoving
+                  ? "Moving..."
+                  : !isMyTurn
+                    ? `Waiting for ${view.opponent.name}...`
+                    : view.pendingTrade
+                      ? "Waiting for trade response..."
+                      : "Resolve Space..."}
               </p>
             )}
           </div>

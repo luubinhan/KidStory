@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { RotateCcw, Volume2 } from "lucide-react";
+import coinImg from "@/src/assets/coin.webp";
 import { cn } from "@/src/lib/utils";
 import { CHALLENGE_CARD_MAP } from "../data/challengeCards";
 import type { PlayerView } from "../types";
@@ -71,8 +72,9 @@ export function WordMarketChallengeModal({
                 : `${view.opponent.name} is solving a Challenge...`}
             </p>
           </div>
-          <span className="rounded-xl bg-amber-100 px-3 py-1 text-sm font-black text-amber-800">
-            +{card.coinReward} 🪙
+          <span className="inline-flex items-center gap-1 rounded-xl bg-amber-100 px-3 py-1 text-sm font-black text-amber-800">
+            +{card.coinReward}
+            <img src={coinImg} alt="coin" className="h-4 w-4 object-contain" />
           </span>
         </div>
 

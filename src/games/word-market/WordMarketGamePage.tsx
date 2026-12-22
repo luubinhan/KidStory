@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { ArrowLeft, BookOpen, Copy, WifiOff } from "lucide-react";
 import { useWordMarketSession } from "./useWordMarketSession";
+import { useWordMarketPawnAnimation } from "./useWordMarketPawnAnimation";
 import { WordMarketLobby } from "./components/WordMarketLobby";
 import { WordMarketMerchantBar } from "./components/WordMarketMerchantBar";
 import { WordMarketBoard } from "./components/WordMarketBoard";
@@ -20,19 +21,15 @@ export default function WordMarketGamePage() {
   const initialRoom = searchParams.get("room");
 
   const session = useWordMarketSession(initialRoom);
+  const pawnAnim = useWordMarketPawnAnimation(session.view);
   const [rulesOpen, setRulesOpen] = useState(false);
   const [tradeComposerOpen, setTradeComposerOpen] = useState(false);
   const [giftExchangeMode, setGiftExchangeMode] = useState(false);
-  const [isRollingDice, setIsRollingDice] = useState(false);
 
   const handleRollDice = useCallback(() => {
-    setIsRollingDice(true);
+    pawnAnim.startDiceRoll();
     session.sendIntent({ type: "ROLL_DICE" });
-  }, [session.sendIntent]);
-
-  const handleDiceAnimationFinish = useCallback(() => {
-    setIsRollingDice(false);
-  }, []);
+  }, [pawnAnim.startDiceRoll, session.sendIntent]);
 
   const handleCopyRoom = async () => {
     if (!session.roomCode) return;
@@ -150,6 +147,11 @@ export default function WordMarketGamePage() {
               <div className="lg:col-span-7">
                 <WordMarketBoard
                   view={session.view}
+                  mePosition={pawnAnim.displayedPositions[session.view.me.id]}
+                  opponentPosition={
+                    pawnAnim.displayedPositions[session.view.opponent.id]
+                  }
+                  isMoving={pawnAnim.isMovingPawn}
                   onRollDice={handleRollDice}
                   onEndTurn={() => session.sendIntent({ type: "END_TURN" })}
                 />
@@ -172,50 +174,53 @@ export default function WordMarketGamePage() {
               </div>
             </div>
 
-            {/* Interactive Modals (wait until 5s dice roll overlay finishes) */}
-            {!isRollingDice && session.view.phase === "resolve_market" && (
-              <WordMarketShopModal
-                view={session.view}
-                onBuyCard={(cardId) =>
-                  session.sendIntent({ type: "BUY_WORD_CARD", cardId })
-                }
-                onSkip={() => session.sendIntent({ type: "SKIP_MARKET" })}
-                onSpeakWord={session.speakWord}
-              />
-            )}
+            {/* Interactive Modals (wait until dice roll & step-by-step pawn move + 1s pause finish) */}
+            {!pawnAnim.isModalBlocked &&
+              session.view.phase === "resolve_market" && (
+                <WordMarketShopModal
+                  view={session.view}
+                  onBuyCard={(cardId) =>
+                    session.sendIntent({ type: "BUY_WORD_CARD", cardId })
+                  }
+                  onSkip={() => session.sendIntent({ type: "SKIP_MARKET" })}
+                  onSpeakWord={session.speakWord}
+                />
+              )}
 
-            {!isRollingDice && session.view.phase === "resolve_challenge" && (
-              <WordMarketChallengeModal
-                view={session.view}
-                onSubmitAnswer={(answer) =>
-                  session.sendIntent({ type: "SUBMIT_CHALLENGE", answer })
-                }
-                onContinue={() =>
-                  session.sendIntent({ type: "CONFIRM_MODAL" })
-                }
-                onSpeakWord={session.speakWord}
-              />
-            )}
+            {!pawnAnim.isModalBlocked &&
+              session.view.phase === "resolve_challenge" && (
+                <WordMarketChallengeModal
+                  view={session.view}
+                  onSubmitAnswer={(answer) =>
+                    session.sendIntent({ type: "SUBMIT_CHALLENGE", answer })
+                  }
+                  onContinue={() =>
+                    session.sendIntent({ type: "CONFIRM_MODAL" })
+                  }
+                  onSpeakWord={session.speakWord}
+                />
+              )}
 
-            {!isRollingDice && session.view.phase === "resolve_card" && (
-              <WordMarketCardEventModal
-                view={session.view}
-                onContinue={() =>
-                  session.sendIntent({ type: "CONFIRM_MODAL" })
-                }
-                onOpenGiftExchange={() => {
-                  setGiftExchangeMode(true);
-                  setTradeComposerOpen(true);
-                }}
-              />
-            )}
+            {!pawnAnim.isModalBlocked &&
+              session.view.phase === "resolve_card" && (
+                <WordMarketCardEventModal
+                  view={session.view}
+                  onContinue={() =>
+                    session.sendIntent({ type: "CONFIRM_MODAL" })
+                  }
+                  onOpenGiftExchange={() => {
+                    setGiftExchangeMode(true);
+                    setTradeComposerOpen(true);
+                  }}
+                />
+              )}
 
             <WordMarketDiceRollOverlay
-              open={isRollingDice}
+              open={pawnAnim.isRollingDice}
               playerName={session.view.me.name}
               playerAvatar={session.view.me.avatar}
               finalRoll={session.view.lastDiceRoll}
-              onFinish={handleDiceAnimationFinish}
+              onFinish={pawnAnim.finishDiceRoll}
             />
 
             <WordMarketTradeModal

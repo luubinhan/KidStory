@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { ArrowRightLeft, X } from "lucide-react";
+import coinImg from "@/src/assets/coin.webp";
 import { cn } from "@/src/lib/utils";
 import { WORD_CARD_MAP } from "../data/wordCards";
 import type { PlayerView } from "../types";
@@ -64,8 +65,9 @@ export function WordMarketTradeModal({
                   );
                 })}
                 {pending.offeredCoins > 0 && (
-                  <span className="rounded-lg bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">
-                    +{pending.offeredCoins} 🪙
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">
+                    +{pending.offeredCoins}
+                    <img src={coinImg} alt="coin" className="h-3.5 w-3.5 object-contain" />
                   </span>
                 )}
                 {pending.offeredCardIds.length === 0 &&
@@ -92,8 +94,9 @@ export function WordMarketTradeModal({
                   );
                 })}
                 {pending.requestedCoins > 0 && (
-                  <span className="rounded-lg bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">
-                    {pending.requestedCoins} 🪙
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">
+                    {pending.requestedCoins}
+                    <img src={coinImg} alt="coin" className="h-3.5 w-3.5 object-contain" />
                   </span>
                 )}
                 {pending.requestedCardIds.length === 0 &&

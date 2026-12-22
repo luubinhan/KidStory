@@ -1,4 +1,5 @@
 import { ArrowRightLeft, BookOpen, CheckCircle2, Sparkles, Volume2 } from "lucide-react";
+import coinImg from "@/src/assets/coin.webp";
 import { cn } from "@/src/lib/utils";
 import { CATEGORY_META } from "../data/boardSpaces";
 import { MISSION_CARD_MAP } from "../data/missionCards";
@@ -76,9 +77,6 @@ export function WordMarketMerchantBoard({
       {/* Active Buffs */}
       {activeBuffLabels.length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[11px] font-bold uppercase text-slate-400">
-            Active Effects:
-          </span>
           {activeBuffLabels.map((label) => (
             <span
               key={label}
@@ -118,7 +116,7 @@ export function WordMarketMerchantBoard({
 
               {cardIds.length === 0 ? (
                 <p className="py-2 text-xs italic text-slate-500/80">
-                  No cards yet — collect 3 different words for a Set (+3 pts)!
+                  
                 </p>
               ) : (
                 <div className="flex flex-wrap gap-1.5">
@@ -150,7 +148,7 @@ export function WordMarketMerchantBoard({
       <div>
         <div className="mb-2 flex items-center justify-between">
           <h4 className="text-xs font-extrabold uppercase tracking-wider text-amber-800">
-            🎯 Your Secret Mission Cards (Private)
+            🎯 Your Mission
           </h4>
           <span className="text-[11px] font-semibold text-slate-400">
             Opponent completed: {view.opponent.completedMissionIds.length}/2
@@ -181,16 +179,18 @@ export function WordMarketMerchantBoard({
                   <div>
                     <div className="flex items-center gap-1.5">
                       <span className="text-lg">{mission.customerEmoji}</span>
-                      <span className="text-sm font-extrabold text-slate-800">
+                      <span className="text-l font-extrabold text-slate-800">
                         {mission.title}
                       </span>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-slate-600">
+                    <p className="mt-0.5 text-[14px] text-slate-600">
                       {mission.story}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-lg bg-white px-2 py-0.5 text-[10px] font-extrabold text-amber-700 shadow-xs">
-                    +{mission.coinReward}🪙 +{mission.bonusPoints}pt
+                  <span className="inline-flex shrink-0 items-center gap-0.5 rounded-lg bg-white px-2 py-0.5 text-[14px] font-extrabold text-amber-700 shadow-xs">
+                    +{mission.coinReward}
+                    <img src={coinImg} alt="coin" className="h-3 w-3 object-contain" />
+                    <span className="ml-0.5">+{mission.bonusPoints}pt</span>
                   </span>
                 </div>
 
@@ -203,7 +203,7 @@ export function WordMarketMerchantBoard({
                       <span
                         key={reqId}
                         className={cn(
-                          "inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-[11px] font-bold",
+                          "inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xl font-bold",
                           owned
                             ? "bg-emerald-500 text-white"
                             : "bg-white text-slate-600 border border-slate-200",
@@ -218,7 +218,7 @@ export function WordMarketMerchantBoard({
                 </div>
 
                 {isCompleted ? (
-                  <p className="mt-2 text-xs font-extrabold text-emerald-700">
+                  <p className="mt-2 text-l font-extrabold text-emerald-700">
                     ✅ Mission Completed!
                   </p>
                 ) : isReady ? (

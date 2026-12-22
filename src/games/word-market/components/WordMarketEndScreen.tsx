@@ -1,4 +1,5 @@
 import { RotateCcw, Trophy } from "lucide-react";
+import coinImg from "@/src/assets/coin.webp";
 import { cn } from "@/src/lib/utils";
 import type { PlayerId, PlayerView } from "../types";
 
@@ -80,7 +81,10 @@ export function WordMarketEndScreen({
 
               <div className="mt-3 space-y-1 border-t border-slate-200/80 pt-2.5 text-xs text-slate-600">
                 <div className="flex justify-between">
-                  <span>🪙 Coins ({score.coins})</span>
+                  <span className="inline-flex items-center gap-1">
+                    <img src={coinImg} alt="coin" className="h-3.5 w-3.5 object-contain" />
+                    Coins ({score.coins})
+                  </span>
                   <strong>+{score.coins}</strong>
                 </div>
                 <div className="flex justify-between">
