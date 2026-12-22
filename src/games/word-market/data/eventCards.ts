@@ -12,9 +12,9 @@ export const EVENT_CARDS = [
   {
     id: "event-02",
     effect: "free_shopping",
-    title: "Free Shopping Coupon",
+    title: "Voucher Giảm Giá",
     emoji: "🎟️",
-    description: "Your next Word Card purchase costs 1 coin less!",
+    description: "Giảm giá 1 đồng cho lần mua tiếp theo!",
     isKeptForLater: true,
   },
   {
@@ -22,7 +22,7 @@ export const EVENT_CARDS = [
     effect: "lost_wallet",
     title: "Lost Wallet",
     emoji: "👛",
-    description: "Oops! You dropped 2 coins on the market street.",
+    description: "Bạn làm rơi ví và mất 2 đồng.",
     isKeptForLater: false,
   },
   {
@@ -30,15 +30,15 @@ export const EVENT_CARDS = [
     effect: "double_reward",
     title: "Double Reward",
     emoji: "✨",
-    description: "Double the coin reward from your next completed Challenge!",
+    description: "Nhân đôi phần thưởng từ Thử thách tiếp theo mà bạn hoàn thành!",
     isKeptForLater: true,
   },
   {
     id: "event-05",
-    effect: "market_festival",
-    title: "Market Festival",
-    emoji: "🎪",
-    description: "Receive 1 bonus coin for every completed collection set!",
+    effect: "find_treasure",
+    title: "Ngày Nhận Lương",
+    emoji: "💼",
+    description: "Bạn nhận được 5 đồng từ công việc!",
     isKeptForLater: false,
   },
   {
