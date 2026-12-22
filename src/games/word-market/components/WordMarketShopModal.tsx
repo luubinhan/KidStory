@@ -5,6 +5,7 @@ import { CATEGORY_META } from "../data/boardSpaces";
 import { WORD_CARD_MAP } from "../data/wordCards";
 import { getEffectiveCardPrice } from "../lib/engine";
 import type { PlayerView } from "../types";
+import { WordCardVisual } from "./WordCardVisual";
 
 type WordMarketShopModalProps = {
   view: PlayerView;
@@ -105,7 +106,13 @@ export function WordMarketShopModal({
                         </button>
                       </div>
 
-                      <div className="my-2 text-5xl">{card.emoji}</div>
+                      <div className="my-2 flex h-14 items-center justify-center">
+                        <WordCardVisual
+                          card={card}
+                          imgClassName="h-14 w-14"
+                          emojiClassName="text-5xl"
+                        />
+                      </div>
                       <div className="text-base font-black tracking-wide text-slate-900">
                         {card.word}
                       </div>

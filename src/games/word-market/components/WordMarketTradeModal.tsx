@@ -4,6 +4,7 @@ import coinImg from "@/src/assets/coin.webp";
 import { cn } from "@/src/lib/utils";
 import { WORD_CARD_MAP } from "../data/wordCards";
 import type { PlayerView } from "../types";
+import { WordCardVisual } from "./WordCardVisual";
 
 type WordMarketTradeModalProps = {
   view: PlayerView;
@@ -58,9 +59,10 @@ export function WordMarketTradeModal({
                   return (
                     <span
                       key={id}
-                      className="rounded-lg bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-900"
+                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-900"
                     >
-                      {card?.emoji} {card?.word ?? id}
+                      {card && <WordCardVisual card={card} imgClassName="h-4 w-4" />}
+                      <span>{card?.word ?? id}</span>
                     </span>
                   );
                 })}
@@ -87,9 +89,10 @@ export function WordMarketTradeModal({
                   return (
                     <span
                       key={id}
-                      className="rounded-lg bg-rose-100 px-2 py-1 text-xs font-bold text-rose-900"
+                      className="inline-flex items-center gap-1 rounded-lg bg-rose-100 px-2 py-1 text-xs font-bold text-rose-900"
                     >
-                      {card?.emoji} {card?.word ?? id}
+                      {card && <WordCardVisual card={card} imgClassName="h-4 w-4" />}
+                      <span>{card?.word ?? id}</span>
                     </span>
                   );
                 })}
@@ -213,13 +216,14 @@ export function WordMarketTradeModal({
                         )
                       }
                       className={cn(
-                        "rounded-lg border px-2 py-1 text-xs font-bold transition",
+                        "inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-bold transition",
                         selected
                           ? "border-sky-500 bg-sky-500 text-white"
                           : "border-slate-200 bg-white text-slate-700",
                       )}
                     >
-                      {card?.emoji} {card?.word}
+                      {card && <WordCardVisual card={card} imgClassName="h-4 w-4" />}
+                      <span>{card?.word}</span>
                     </button>
                   );
                 })
@@ -270,13 +274,14 @@ export function WordMarketTradeModal({
                         )
                       }
                       className={cn(
-                        "rounded-lg border px-2 py-1 text-xs font-bold transition",
+                        "inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-bold transition",
                         selected
                           ? "border-emerald-500 bg-emerald-500 text-white"
                           : "border-slate-200 bg-white text-slate-700",
                       )}
                     >
-                      {card?.emoji} {card?.word}
+                      {card && <WordCardVisual card={card} imgClassName="h-4 w-4" />}
+                      <span>{card?.word}</span>
                     </button>
                   );
                 })

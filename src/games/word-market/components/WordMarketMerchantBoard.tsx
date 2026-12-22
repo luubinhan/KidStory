@@ -11,6 +11,7 @@ import {
   getDistinctCardsByCategory,
 } from "../lib/collections";
 import type { PlayerView } from "../types";
+import { WordCardVisual } from "./WordCardVisual";
 
 type WordMarketMerchantBoardProps = {
   view: PlayerView;
@@ -131,7 +132,7 @@ export function WordMarketMerchantBoard({
                         className="inline-flex items-center gap-1 rounded-xl border border-white/80 bg-white px-2 py-1 text-xs font-bold text-slate-800 shadow-xs hover:bg-slate-50"
                         title={`${card.word} — ${card.vietnamese} (${card.value} pts)`}
                       >
-                        <span>{card.emoji}</span>
+                        <WordCardVisual card={card} imgClassName="h-4 w-4" />
                         <span>{card.word}</span>
                         <Volume2 className="h-3 w-3 text-slate-400" />
                       </button>
@@ -210,7 +211,7 @@ export function WordMarketMerchantBoard({
                         )}
                       >
                         {owned && <CheckCircle2 className="h-3 w-3" />}
-                        <span>{card.emoji}</span>
+                        <WordCardVisual card={card} imgClassName="h-6 w-6" />
                         <span>{card.word}</span>
                       </span>
                     );

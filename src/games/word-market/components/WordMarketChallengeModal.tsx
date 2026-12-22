@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { RotateCcw, Volume2 } from "lucide-react";
 import coinImg from "@/src/assets/coin.webp";
+import correctSoundUrl from "@/src/assets/sound/correct.mp3";
+import { prefetchAudioUrls, resolveAudioSrc } from "@/src/lib/audioUrlCache";
 import { cn } from "@/src/lib/utils";
 import { CHALLENGE_CARD_MAP } from "../data/challengeCards";
 import type { PlayerView } from "../types";
@@ -38,8 +40,33 @@ export function WordMarketChallengeModal({
   const [pickedIndices, setPickedIndices] = useState<number[]>([]);
 
   useEffect(() => {
+    prefetchAudioUrls([correctSoundUrl]);
+  }, []);
+
+  useEffect(() => {
     setPickedIndices([]);
   }, [challengeState?.cardId]);
+
+  useEffect(() => {
+    if (!challengeState?.answered || !challengeState.isCorrect) return;
+    if (typeof window === "undefined") return;
+
+    let cancelled = false;
+    void (async () => {
+      try {
+        const src = await resolveAudioSrc(correctSoundUrl);
+        if (cancelled) return;
+        const audio = new Audio(src);
+        await audio.play();
+      } catch {
+        // ignore blocked or failed audio playback
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [challengeState?.cardId, challengeState?.answered, challengeState?.isCorrect]);
 
   const scrambled = useMemo(() => {
     if (!card || card.type !== "spell_it") return [];
@@ -68,7 +95,7 @@ export function WordMarketChallengeModal({
             </span>
             <p className="mt-1 text-xs font-semibold text-slate-500">
               {isMyTurn
-                ? `Difficulty: ${card.difficulty.toUpperCase()} • Reward: +${card.coinReward} coin${card.coinReward === 1 ? "" : "s"}`
+                ? ""
                 : `${view.opponent.name} is solving a Challenge...`}
             </p>
           </div>
@@ -89,7 +116,7 @@ export function WordMarketChallengeModal({
 
         {card.type === "find_meaning" && (
           <div className="mb-5 rounded-2xl bg-orange-50 p-4 text-center">
-            <div className="text-5xl">{card.emoji}</div>
+            <div className="text-8xl">{card.emoji}</div>
             <div className="mt-2 flex items-center justify-center gap-2">
               <span className="text-2xl font-black text-slate-900">
                 {card.word}
@@ -97,14 +124,11 @@ export function WordMarketChallengeModal({
               <button
                 type="button"
                 onClick={() => onSpeakWord(card.word)}
-                className="rounded-full bg-white p-1.5 text-orange-600 shadow-xs hover:bg-orange-100"
+                className="cursor-pointer rounded-full bg-white p-1.5 text-orange-600 shadow-xs hover:bg-orange-100"
               >
                 <Volume2 className="h-4 w-4" />
               </button>
             </div>
-            <p className="mt-1 text-xs text-slate-500">
-              What does this word mean in Vietnamese?
-            </p>
           </div>
         )}
 
@@ -117,7 +141,7 @@ export function WordMarketChallengeModal({
             <button
               type="button"
               onClick={() => onSpeakWord(card.word)}
-              className="mt-2 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-orange-700 shadow-xs hover:bg-orange-100"
+              className="cursor-pointer mt-2 inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-orange-700 shadow-xs hover:bg-orange-100"
             >
               <Volume2 className="h-3.5 w-3.5" />
               Listen to word
@@ -147,7 +171,7 @@ export function WordMarketChallengeModal({
                     key={opt}
                     type="button"
                     onClick={() => onSubmitAnswer(opt)}
-                    className="rounded-2xl border-2 border-slate-200 bg-white px-3 py-3 text-sm font-extrabold text-slate-800 transition hover:border-orange-400 hover:bg-orange-50"
+                    className="cursor-pointer rounded-2xl border-2 border-slate-200 bg-white px-3 py-3 text-sm font-extrabold text-slate-800 transition hover:border-orange-400 hover:bg-orange-50"
                   >
                     {opt}
                   </button>
@@ -167,7 +191,7 @@ export function WordMarketChallengeModal({
                         disabled={used}
                         onClick={() => setPickedIndices((prev) => [...prev, idx])}
                         className={cn(
-                          "flex h-11 w-11 items-center justify-center rounded-xl border-2 text-lg font-black transition",
+                          "cursor-pointer flex h-11 w-11 items-center justify-center rounded-xl border-2 text-lg font-black transition",
                           used
                             ? "border-slate-200 bg-slate-100 text-slate-300"
                             : "border-orange-300 bg-white text-slate-800 shadow-xs hover:bg-orange-100",
@@ -182,7 +206,7 @@ export function WordMarketChallengeModal({
                   <button
                     type="button"
                     onClick={() => setPickedIndices([])}
-                    className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                    className="cursor-pointer inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Clear
@@ -192,7 +216,7 @@ export function WordMarketChallengeModal({
                     disabled={spelledWord.length < card.word.length}
                     onClick={() => onSubmitAnswer(spelledWord)}
                     className={cn(
-                      "rounded-xl px-5 py-2 text-xs font-extrabold text-white shadow-sm",
+                      "cursor-pointer rounded-xl px-5 py-2 text-xs font-extrabold text-white shadow-sm",
                       spelledWord.length === card.word.length
                         ? "bg-emerald-500 hover:bg-emerald-600"
                         : "cursor-not-allowed bg-slate-300",
@@ -230,7 +254,7 @@ export function WordMarketChallengeModal({
               <button
                 type="button"
                 onClick={onContinue}
-                className="mt-3 rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-slate-800"
+                className="cursor-pointer mt-3 rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-extrabold text-white hover:bg-slate-800"
               >
                 Continue
               </button>

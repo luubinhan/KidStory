@@ -27,6 +27,7 @@ export type WordCard = {
   vietnamese: string;
   category: MarketCategory;
   emoji: string;
+  img?: string;
   price: 1 | 2 | 3;
   value: 1 | 2 | 3;
 };
