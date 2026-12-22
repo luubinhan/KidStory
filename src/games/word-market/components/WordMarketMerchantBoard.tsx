@@ -58,7 +58,7 @@ export function WordMarketMerchantBoard({
             disabled={!canManage || Boolean(view.pendingTrade)}
             onClick={onOpenTrade}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition",
+              "inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition",
               canManage && !view.pendingTrade
                 ? "bg-sky-500 text-white hover:bg-sky-600"
                 : "cursor-not-allowed bg-slate-100 text-slate-400",

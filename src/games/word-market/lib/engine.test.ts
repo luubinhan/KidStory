@@ -180,6 +180,42 @@ assert.deepEqual(accepted.players.guest.wordCardIds, ["restaurant-cherry"]);
 assert.equal(accepted.players.host.coins, 9);
 assert.equal(accepted.players.guest.coins, 11);
 
+// 7b. People category cards cannot be traded
+const peopleTradeReady = {
+  ...initial,
+  currentTurn: "host" as const,
+  phase: "turn_manage" as const,
+  players: {
+    host: {
+      ...initial.players.host,
+      coins: 10,
+      wordCardIds: ["people-father", "restaurant-cherry"],
+    },
+    guest: {
+      ...initial.players.guest,
+      coins: 10,
+      wordCardIds: ["people-mother", "store-hat"],
+    },
+  },
+};
+const blockedOffer = reduceWordMarket(peopleTradeReady, "host", {
+  type: "PROPOSE_TRADE",
+  offeredCardIds: ["people-father"],
+  offeredCoins: 0,
+  requestedCardIds: ["store-hat"],
+  requestedCoins: 0,
+});
+assert.equal(blockedOffer.pendingTrade, null);
+
+const blockedRequest = reduceWordMarket(peopleTradeReady, "host", {
+  type: "PROPOSE_TRADE",
+  offeredCardIds: ["restaurant-cherry"],
+  offeredCoins: 0,
+  requestedCardIds: ["people-mother"],
+  requestedCoins: 0,
+});
+assert.equal(blockedRequest.pendingTrade, null);
+
 // 8. Collection Race win when completing 3rd set
 const almostWon = {
   ...initial,

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ArrowRightLeft, X } from "lucide-react";
 import coinImg from "@/src/assets/coin.webp";
 import { cn } from "@/src/lib/utils";
-import { WORD_CARD_MAP } from "../data/wordCards";
+import { isTradeableWordCard, WORD_CARD_MAP } from "../data/wordCards";
 import type { PlayerView } from "../types";
 import { WordCardVisual } from "./WordCardVisual";
 
@@ -150,6 +150,10 @@ export function WordMarketTradeModal({
 
   if (!openComposer) return null;
 
+  const myTradeableCardIds = view.me.wordCardIds.filter(isTradeableWordCard);
+  const opponentTradeableCardIds =
+    view.opponent.wordCardIds.filter(isTradeableWordCard);
+
   const toggleId = (list: string[], id: string, max?: number) => {
     if (list.includes(id)) return list.filter((x) => x !== id);
     if (max && list.length >= max) return [...list.slice(0, max - 1), id];
@@ -200,10 +204,10 @@ export function WordMarketTradeModal({
               You Offer
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {view.me.wordCardIds.length === 0 ? (
+              {myTradeableCardIds.length === 0 ? (
                 <span className="text-xs text-slate-400">No Word Cards</span>
               ) : (
-                view.me.wordCardIds.map((id, idx) => {
+                myTradeableCardIds.map((id, idx) => {
                   const card = WORD_CARD_MAP[id];
                   const selected = offeredCardIds.includes(id);
                   return (
@@ -258,10 +262,10 @@ export function WordMarketTradeModal({
               You Request from {view.opponent.name}
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {view.opponent.wordCardIds.length === 0 ? (
+              {opponentTradeableCardIds.length === 0 ? (
                 <span className="text-xs text-slate-400">No Word Cards</span>
               ) : (
-                view.opponent.wordCardIds.map((id, idx) => {
+                opponentTradeableCardIds.map((id, idx) => {
                   const card = WORD_CARD_MAP[id];
                   const selected = requestedCardIds.includes(id);
                   return (

@@ -3,7 +3,11 @@ import { CHALLENGE_CARDS, CHALLENGE_CARD_MAP } from "../data/challengeCards";
 import { EVENT_CARDS, EVENT_CARD_MAP } from "../data/eventCards";
 import { LUCKY_BOX_CARDS, LUCKY_BOX_CARD_MAP } from "../data/luckyBoxCards";
 import { MISSION_CARDS, MISSION_CARD_MAP } from "../data/missionCards";
-import { WORD_CARD_IDS_BY_CATEGORY, WORD_CARD_MAP } from "../data/wordCards";
+import {
+  isTradeableWordCard,
+  WORD_CARD_IDS_BY_CATEGORY,
+  WORD_CARD_MAP,
+} from "../data/wordCards";
 import type {
   AuthoritativeGameState,
   GameIntent,
@@ -288,6 +292,8 @@ export function reduceWordMarket(
     if (
       trade.offeredCoins > fromPlayer.coins ||
       trade.requestedCoins > toPlayer.coins ||
+      !trade.offeredCardIds.every(isTradeableWordCard) ||
+      !trade.requestedCardIds.every(isTradeableWordCard) ||
       !hasAllCards(fromPlayer.wordCardIds, trade.offeredCardIds) ||
       !hasAllCards(toPlayer.wordCardIds, trade.requestedCardIds)
     ) {
@@ -368,6 +374,8 @@ export function reduceWordMarket(
       if (
         offeredCoins > me.coins ||
         requestedCoins > opp.coins ||
+        !intent.offeredCardIds.every(isTradeableWordCard) ||
+        !intent.requestedCardIds.every(isTradeableWordCard) ||
         !hasAllCards(me.wordCardIds, intent.offeredCardIds) ||
         !hasAllCards(opp.wordCardIds, intent.requestedCardIds)
       ) {
@@ -849,7 +857,10 @@ function applyEventCard(
       }));
       break;
     case "gift_exchange":
-      if (me.wordCardIds.length > 0 && opp.wordCardIds.length > 0) {
+      if (
+        me.wordCardIds.some(isTradeableWordCard) &&
+        opp.wordCardIds.some(isTradeableWordCard)
+      ) {
         triggersGiftExchange = true;
       } else {
         coinDelta = 1;

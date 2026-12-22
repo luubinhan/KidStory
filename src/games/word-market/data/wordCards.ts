@@ -156,3 +156,8 @@ export const WORD_CARD_IDS_BY_CATEGORY: Record<MarketCategory, readonly string[]
   people: WORD_CARDS.filter((c) => c.category === "people").map((c) => c.id),
   school: WORD_CARDS.filter((c) => c.category === "school").map((c) => c.id),
 };
+
+export function isTradeableWordCard(cardId: string): boolean {
+  const card = WORD_CARD_MAP[cardId];
+  return Boolean(card && card.category !== "people");
+}
