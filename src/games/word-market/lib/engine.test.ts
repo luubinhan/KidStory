@@ -70,7 +70,7 @@ const nonActive = initial.currentTurn === "host" ? "guest" : "host";
 const ignored = reduceWordMarket(initial, nonActive, { type: "ROLL_DICE" });
 assert.equal(ignored, initial);
 
-// 4. Roll 1 -> lands on index 1 (Fruit Market) -> draws 3 cards -> buys 1 -> turn_manage -> end turn
+// 4. Roll 1 -> lands on index 1 (Restaurant) -> draws 3 cards -> buys 1 -> turn_manage -> end turn
 const active = initial.currentTurn;
 const rolled = reduceWordMarket(
   initial,
@@ -108,7 +108,7 @@ const wrapped = reduceWordMarket(
   nearStart,
   "host",
   { type: "ROLL_DICE" },
-  fixedRng([0.5]), // roll = 4 -> wraps to index 2 (Animal Market)
+  fixedRng([0.5]), // roll = 4 -> wraps to index 2 (Store)
 );
 assert.equal(wrapped.players.host.position, 2);
 assert.equal(wrapped.players.host.coins, 12);
@@ -127,7 +127,7 @@ const beforeChallenge = {
     },
   },
   activeChallenge: {
-    cardId: "ch-spell-1", // APPLE, coinReward: 1
+    cardId: "ch-spell-1", // ORANGE, coinReward: 1
     answered: false,
     submittedAnswer: null,
     isCorrect: null,
@@ -137,7 +137,7 @@ const beforeChallenge = {
 };
 const afterChallenge = reduceWordMarket(beforeChallenge, "host", {
   type: "SUBMIT_CHALLENGE",
-  answer: "apple",
+  answer: "orange",
 });
 assert.equal(afterChallenge.activeChallenge?.isCorrect, true);
 assert.equal(afterChallenge.activeChallenge?.coinsAwarded, 2);
@@ -153,20 +153,20 @@ const tradeReady = {
     host: {
       ...initial.players.host,
       coins: 10,
-      wordCardIds: ["fruit-apple"],
+      wordCardIds: ["restaurant-cherry"],
     },
     guest: {
       ...initial.players.guest,
       coins: 10,
-      wordCardIds: ["animal-cat"],
+      wordCardIds: ["store-hat"],
     },
   },
 };
 const proposed = reduceWordMarket(tradeReady, "host", {
   type: "PROPOSE_TRADE",
-  offeredCardIds: ["fruit-apple"],
+  offeredCardIds: ["restaurant-cherry"],
   offeredCoins: 1,
-  requestedCardIds: ["animal-cat"],
+  requestedCardIds: ["store-hat"],
   requestedCoins: 0,
 });
 assert.ok(proposed.pendingTrade);
@@ -175,8 +175,8 @@ const accepted = reduceWordMarket(proposed, "guest", {
   accept: true,
 });
 assert.equal(accepted.pendingTrade, null);
-assert.deepEqual(accepted.players.host.wordCardIds, ["animal-cat"]);
-assert.deepEqual(accepted.players.guest.wordCardIds, ["fruit-apple"]);
+assert.deepEqual(accepted.players.host.wordCardIds, ["store-hat"]);
+assert.deepEqual(accepted.players.guest.wordCardIds, ["restaurant-cherry"]);
 assert.equal(accepted.players.host.coins, 9);
 assert.equal(accepted.players.guest.coins, 11);
 
@@ -191,12 +191,12 @@ const almostWon = {
       ...initial.players.host,
       coins: 10,
       wordCardIds: [
-        "fruit-apple",
-        "fruit-banana",
-        "fruit-orange",
-        "animal-cat",
-        "animal-dog",
-        "animal-rabbit",
+        "restaurant-cherry",
+        "restaurant-banana",
+        "restaurant-orange",
+        "store-hat",
+        "store-t-shirt",
+        "store-shorts",
         "toy-ball",
         "toy-doll",
       ],

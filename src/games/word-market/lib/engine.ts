@@ -128,8 +128,8 @@ export function createInitialGameState(params: {
     },
     decks: {
       words: {
-        fruit: shuffle(WORD_CARD_IDS_BY_CATEGORY.fruit, rng),
-        animal: shuffle(WORD_CARD_IDS_BY_CATEGORY.animal, rng),
+        restaurant: shuffle(WORD_CARD_IDS_BY_CATEGORY.restaurant, rng),
+        store: shuffle(WORD_CARD_IDS_BY_CATEGORY.store, rng),
         toy: shuffle(WORD_CARD_IDS_BY_CATEGORY.toy, rng),
         school: shuffle(WORD_CARD_IDS_BY_CATEGORY.school, rng),
       },

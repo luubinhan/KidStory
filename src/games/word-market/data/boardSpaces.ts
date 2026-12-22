@@ -12,19 +12,19 @@ export const CATEGORY_META: Record<
     badgeClass: string;
   }
 > = {
-  fruit: {
-    name: "Fruit Market",
-    shortName: "Fruit",
-    emoji: "🍎",
+  restaurant: {
+    name: "Restaurant",
+    shortName: "Restaurant",
+    emoji: "🍽️",
     bgClass: "bg-rose-100",
     borderClass: "border-rose-400",
     textClass: "text-rose-800",
     badgeClass: "bg-rose-500 text-white",
   },
-  animal: {
-    name: "Animal Market",
-    shortName: "Animal",
-    emoji: "🦁",
+  store: {
+    name: "Store",
+    shortName: "Store",
+    emoji: "🛍️",
     bgClass: "bg-emerald-100",
     borderClass: "border-emerald-400",
     textClass: "text-emerald-800",
@@ -53,8 +53,8 @@ export const CATEGORY_META: Record<
 export const BOARD_SPACES = [
   // Top edge: (0,0) -> (0,7)
   { index: 0, type: "start", label: "START", emoji: "🏁", row: 0, col: 0 },
-  { index: 1, type: "market", category: "fruit", label: "Fruit", emoji: "🍎", row: 0, col: 1 },
-  { index: 2, type: "market", category: "animal", label: "Animal", emoji: "🦁", row: 0, col: 2 },
+  { index: 1, type: "market", category: "restaurant", label: "Restaurant", emoji: "🍽️", row: 0, col: 1 },
+  { index: 2, type: "market", category: "store", label: "Store", emoji: "🛍️", row: 0, col: 2 },
   { index: 3, type: "challenge", label: "Challenge", emoji: "❓", row: 0, col: 3 },
   { index: 4, type: "market", category: "toy", label: "Toy", emoji: "🧸", row: 0, col: 4 },
   { index: 5, type: "market", category: "school", label: "School", emoji: "📚", row: 0, col: 5 },
@@ -62,26 +62,26 @@ export const BOARD_SPACES = [
   { index: 7, type: "lucky_box", label: "Lucky Box", emoji: "🎁", row: 0, col: 7 },
 
   // Right edge: (1,7) -> (6,7)
-  { index: 8, type: "market", category: "fruit", label: "Fruit", emoji: "🍎", row: 1, col: 7 },
+  { index: 8, type: "market", category: "restaurant", label: "Restaurant", emoji: "🍽️", row: 1, col: 7 },
   { index: 9, type: "market", category: "toy", label: "Toy", emoji: "🧸", row: 2, col: 7 },
   { index: 10, type: "delivery", label: "Delivery", emoji: "🚚", row: 3, col: 7 },
-  { index: 11, type: "market", category: "animal", label: "Animal", emoji: "🦁", row: 4, col: 7 },
+  { index: 11, type: "market", category: "store", label: "Store", emoji: "🛍️", row: 4, col: 7 },
   { index: 12, type: "challenge", label: "Challenge", emoji: "❓", row: 5, col: 7 },
   { index: 13, type: "market", category: "school", label: "School", emoji: "📚", row: 6, col: 7 },
 
   // Bottom edge: (7,7) -> (7,0)
   { index: 14, type: "bonus", label: "Bonus", emoji: "⭐", row: 7, col: 7 },
-  { index: 15, type: "market", category: "fruit", label: "Fruit", emoji: "🍎", row: 7, col: 6 },
+  { index: 15, type: "market", category: "restaurant", label: "Restaurant", emoji: "🍽️", row: 7, col: 6 },
   { index: 16, type: "event", label: "Event", emoji: "⚡", row: 7, col: 5 },
-  { index: 17, type: "market", category: "animal", label: "Animal", emoji: "🦁", row: 7, col: 4 },
+  { index: 17, type: "market", category: "store", label: "Store", emoji: "🛍️", row: 7, col: 4 },
   { index: 18, type: "market", category: "toy", label: "Toy", emoji: "🧸", row: 7, col: 3 },
   { index: 19, type: "market", category: "school", label: "School", emoji: "📚", row: 7, col: 2 },
   { index: 20, type: "challenge", label: "Challenge", emoji: "❓", row: 7, col: 1 },
   { index: 21, type: "lucky_box", label: "Lucky Box", emoji: "🎁", row: 7, col: 0 },
 
   // Left edge: (6,0) -> (1,0)
-  { index: 22, type: "market", category: "fruit", label: "Fruit", emoji: "🍎", row: 6, col: 0 },
-  { index: 23, type: "market", category: "animal", label: "Animal", emoji: "🦁", row: 5, col: 0 },
+  { index: 22, type: "market", category: "restaurant", label: "Restaurant", emoji: "🍽️", row: 6, col: 0 },
+  { index: 23, type: "market", category: "store", label: "Store", emoji: "🛍️", row: 5, col: 0 },
   { index: 24, type: "delivery", label: "Delivery", emoji: "🚚", row: 4, col: 0 },
   { index: 25, type: "market", category: "toy", label: "Toy", emoji: "🧸", row: 3, col: 0 },
   { index: 26, type: "event", label: "Event", emoji: "⚡", row: 2, col: 0 },

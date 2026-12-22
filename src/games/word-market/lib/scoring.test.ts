@@ -22,7 +22,7 @@ function makePlayer(overrides: Partial<PlayerState>): PlayerState {
 const p1 = makePlayer({
   id: "host",
   coins: 5,
-  wordCardIds: ["fruit-apple", "fruit-banana", "fruit-orange"], // 2 + 1 + 2 = 5, 1 set = +3
+  wordCardIds: ["restaurant-cherry", "restaurant-banana", "restaurant-pineapple"], // 1 + 1 + 3 = 5, 1 set = +3
   completedMissionIds: ["mission-01"], // +3
 });
 const s1 = calculatePlayerScore(p1);

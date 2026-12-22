@@ -1,33 +1,33 @@
 import type { MarketCategory, WordCard } from "../types";
 
 export const WORD_CARDS = [
-  // FRUIT MARKET (12)
-  { id: "fruit-apple", word: "APPLE", vietnamese: "Quả táo", category: "fruit", emoji: "🍎", price: 2, value: 2 },
-  { id: "fruit-banana", word: "BANANA", vietnamese: "Quả chuối", category: "fruit", emoji: "🍌", price: 1, value: 1 },
-  { id: "fruit-orange", word: "ORANGE", vietnamese: "Quả cam", category: "fruit", emoji: "🍊", price: 2, value: 2 },
-  { id: "fruit-grape", word: "GRAPE", vietnamese: "Quả nho", category: "fruit", emoji: "🍇", price: 1, value: 1 },
-  { id: "fruit-watermelon", word: "WATERMELON", vietnamese: "Quả dưa hấu", category: "fruit", emoji: "🍉", price: 3, value: 3 },
-  { id: "fruit-strawberry", word: "STRAWBERRY", vietnamese: "Quả dâu tây", category: "fruit", emoji: "🍓", price: 2, value: 2 },
-  { id: "fruit-mango", word: "MANGO", vietnamese: "Quả xoài", category: "fruit", emoji: "🥭", price: 2, value: 2 },
-  { id: "fruit-pineapple", word: "PINEAPPLE", vietnamese: "Quả dứa", category: "fruit", emoji: "🍍", price: 3, value: 3 },
-  { id: "fruit-lemon", word: "LEMON", vietnamese: "Quả chanh vàng", category: "fruit", emoji: "🍋", price: 1, value: 1 },
-  { id: "fruit-peach", word: "PEACH", vietnamese: "Quả đào", category: "fruit", emoji: "🍑", price: 2, value: 2 },
-  { id: "fruit-cherry", word: "CHERRY", vietnamese: "Quả anh đào", category: "fruit", emoji: "🍒", price: 1, value: 1 },
-  { id: "fruit-coconut", word: "COCONUT", vietnamese: "Quả dừa", category: "fruit", emoji: "🥥", price: 3, value: 3 },
+  // RESTAURANT (4)
+  { id: "restaurant-cherry", word: "CHERRY", vietnamese: "Quả anh đào", category: "restaurant", emoji: "🍒", price: 1, value: 1 },
+  { id: "restaurant-orange", word: "ORANGE", vietnamese: "Quả cam", category: "restaurant", emoji: "🍊", price: 2, value: 2 },
+  { id: "restaurant-pineapple", word: "PINEAPPLE", vietnamese: "Quả dứa", category: "restaurant", emoji: "🍍", price: 3, value: 3 },
+  { id: "restaurant-banana", word: "BANANA", vietnamese: "Quả chuối", category: "restaurant", emoji: "🍌", price: 1, value: 1 },
 
-  // ANIMAL MARKET (12)
-  { id: "animal-cat", word: "CAT", vietnamese: "Con mèo", category: "animal", emoji: "🐱", price: 1, value: 1 },
-  { id: "animal-dog", word: "DOG", vietnamese: "Con chó", category: "animal", emoji: "🐶", price: 1, value: 1 },
-  { id: "animal-rabbit", word: "RABBIT", vietnamese: "Con thỏ", category: "animal", emoji: "🐰", price: 2, value: 2 },
-  { id: "animal-lion", word: "LION", vietnamese: "Con sư tử", category: "animal", emoji: "🦁", price: 2, value: 2 },
-  { id: "animal-elephant", word: "ELEPHANT", vietnamese: "Con voi", category: "animal", emoji: "🐘", price: 3, value: 3 },
-  { id: "animal-monkey", word: "MONKEY", vietnamese: "Con khỉ", category: "animal", emoji: "🐵", price: 2, value: 2 },
-  { id: "animal-giraffe", word: "GIRAFFE", vietnamese: "Hươu cao cổ", category: "animal", emoji: "🦒", price: 3, value: 3 },
-  { id: "animal-tiger", word: "TIGER", vietnamese: "Con hổ", category: "animal", emoji: "🐯", price: 2, value: 2 },
-  { id: "animal-panda", word: "PANDA", vietnamese: "Gấu trúc", category: "animal", emoji: "🐼", price: 3, value: 3 },
-  { id: "animal-zebra", word: "ZEBRA", vietnamese: "Ngựa vằn", category: "animal", emoji: "🦓", price: 2, value: 2 },
-  { id: "animal-turtle", word: "TURTLE", vietnamese: "Con rùa", category: "animal", emoji: "🐢", price: 1, value: 1 },
-  { id: "animal-dolphin", word: "DOLPHIN", vietnamese: "Cá heo", category: "animal", emoji: "🐬", price: 1, value: 1 },
+  // STORE (20)
+  { id: "store-hat", word: "HAT", vietnamese: "Cái mũ", category: "store", emoji: "👒", price: 1, value: 1 },
+  { id: "store-shorts", word: "SHORTS", vietnamese: "Quần đùi", category: "store", emoji: "🩳", price: 1, value: 1 },
+  { id: "store-dress", word: "DRESS", vietnamese: "Cái váy", category: "store", emoji: "👗", price: 2, value: 2 },
+  { id: "store-t-shirt", word: "T-SHIRT", vietnamese: "Áo phông", category: "store", emoji: "👕", price: 1, value: 1 },
+  { id: "store-pants", word: "PANTS", vietnamese: "Quần dài", category: "store", emoji: "👖", price: 2, value: 2 },
+  { id: "store-skirt", word: "SKIRT", vietnamese: "Chân váy", category: "store", emoji: "👚", price: 2, value: 2 },
+  { id: "store-socks", word: "SOCKS", vietnamese: "Đôi tất", category: "store", emoji: "🧦", price: 1, value: 1 },
+  { id: "store-shoes", word: "SHOES", vietnamese: "Đôi giày", category: "store", emoji: "👞", price: 2, value: 2 },
+  { id: "store-bike", word: "BIKE", vietnamese: "Xe đạp", category: "store", emoji: "🚲", price: 3, value: 3 },
+  { id: "store-table", word: "TABLE", vietnamese: "Cái bàn", category: "store", emoji: "🛋️", price: 2, value: 2 },
+  { id: "store-camera", word: "CAMERA", vietnamese: "Máy ảnh", category: "store", emoji: "📷", price: 3, value: 3 },
+  { id: "store-chair", word: "CHAIR", vietnamese: "Cái ghế", category: "store", emoji: "🪑", price: 2, value: 2 },
+  { id: "store-clock", word: "CLOCK", vietnamese: "Đồng hồ", category: "store", emoji: "⏰", price: 2, value: 2 },
+  { id: "store-plates", word: "PLATES", vietnamese: "Những cái đĩa", category: "store", emoji: "🍽️", price: 1, value: 1 },
+  { id: "store-cap", word: "CAP", vietnamese: "Mũ lưỡi trai", category: "store", emoji: "🧢", price: 1, value: 1 },
+  { id: "store-sneakers", word: "SNEAKERS", vietnamese: "Giày thể thao", category: "store", emoji: "👟", price: 3, value: 3 },
+  { id: "store-jeans", word: "JEANS", vietnamese: "Quần jeans", category: "store", emoji: "👖", price: 2, value: 2 },
+  { id: "store-sunglasses", word: "SUNGLASSES", vietnamese: "Kính râm", category: "store", emoji: "🕶️", price: 3, value: 3 },
+  { id: "store-coat", word: "COAT", vietnamese: "Áo khoác", category: "store", emoji: "🧥", price: 3, value: 3 },
+  { id: "store-flip-flops", word: "FLIP-FLOPS", vietnamese: "Dép xỏ ngón", category: "store", emoji: "🩴", price: 2, value: 2 },
 
   // TOY MARKET (12)
   { id: "toy-ball", word: "BALL", vietnamese: "Quả bóng", category: "toy", emoji: "⚽", price: 1, value: 1 },
@@ -63,8 +63,8 @@ export const WORD_CARD_MAP: Record<string, WordCard> = Object.fromEntries(
 );
 
 export const WORD_CARD_IDS_BY_CATEGORY: Record<MarketCategory, readonly string[]> = {
-  fruit: WORD_CARDS.filter((c) => c.category === "fruit").map((c) => c.id),
-  animal: WORD_CARDS.filter((c) => c.category === "animal").map((c) => c.id),
+  restaurant: WORD_CARDS.filter((c) => c.category === "restaurant").map((c) => c.id),
+  store: WORD_CARDS.filter((c) => c.category === "store").map((c) => c.id),
   toy: WORD_CARDS.filter((c) => c.category === "toy").map((c) => c.id),
   school: WORD_CARDS.filter((c) => c.category === "school").map((c) => c.id),
 };

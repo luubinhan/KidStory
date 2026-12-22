@@ -3,8 +3,8 @@ import { WORD_CARD_MAP } from "../data/wordCards";
 import type { MarketCategory, PlayerState } from "../types";
 
 export const CATEGORIES: readonly MarketCategory[] = [
-  "fruit",
-  "animal",
+  "restaurant",
+  "store",
   "toy",
   "school",
 ];
@@ -14,8 +14,8 @@ export function getDistinctCardsByCategory(
 ): Record<MarketCategory, string[]> {
   const seen = new Set<string>();
   const grouped: Record<MarketCategory, string[]> = {
-    fruit: [],
-    animal: [],
+    restaurant: [],
+    store: [],
     toy: [],
     school: [],
   };
@@ -36,8 +36,8 @@ export function getCompletedSetsByCategory(
 ): Record<MarketCategory, number> {
   const grouped = getDistinctCardsByCategory(wordCardIds);
   return {
-    fruit: Math.floor(grouped.fruit.length / 3),
-    animal: Math.floor(grouped.animal.length / 3),
+    restaurant: Math.floor(grouped.restaurant.length / 3),
+    store: Math.floor(grouped.store.length / 3),
     toy: Math.floor(grouped.toy.length / 3),
     school: Math.floor(grouped.school.length / 3),
   };
@@ -46,8 +46,8 @@ export function getCompletedSetsByCategory(
 export function getTotalCompletedSets(wordCardIds: readonly string[]): number {
   const byCategory = getCompletedSetsByCategory(wordCardIds);
   return (
-    byCategory.fruit +
-    byCategory.animal +
+    byCategory.restaurant +
+    byCategory.store +
     byCategory.toy +
     byCategory.school
   );

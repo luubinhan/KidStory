@@ -57,7 +57,7 @@ export function WordMarketRulebookModal({
             <h4 className="font-extrabold text-slate-900">3. Board Spaces</h4>
             <ul className="space-y-1 text-xs leading-relaxed">
               <li>🏁 <strong>START:</strong> +2 coins every time you pass or land on START.</li>
-              <li>🍎🦁🧸📚 <strong>Markets:</strong> Draw 3 Word Cards and buy 1 (1–3 coins).</li>
+              <li>🍽️🛍️🧸📚 <strong>Markets:</strong> Draw 3 Word Cards and buy 1 (1–3 coins).</li>
               <li>❓ <strong>Challenge:</strong> Answer Guess, Meaning, or Spell It for +1 to +3 coins.</li>
               <li>⚡ <strong>Event / 🎁 Lucky Box:</strong> Random surprises & helpful coupons!</li>
               <li>🚚 <strong>Delivery:</strong> +3 coins if you have at least 1 completed set.</li>

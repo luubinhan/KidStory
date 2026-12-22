@@ -8,62 +8,62 @@ import {
 
 // 3 distinct cards in same category = 1 set; duplicates do not count as distinct
 const sets1 = getCompletedSetsByCategory([
-  "fruit-apple",
-  "fruit-apple",
-  "fruit-banana",
-  "fruit-orange",
+  "restaurant-cherry",
+  "restaurant-cherry",
+  "restaurant-banana",
+  "restaurant-orange",
 ]);
-assert.equal(sets1.fruit, 1);
-assert.equal(sets1.animal, 0);
+assert.equal(sets1.restaurant, 1);
+assert.equal(sets1.store, 0);
 
 // 6 distinct cards = 2 sets
 const sets2 = getCompletedSetsByCategory([
-  "fruit-apple",
-  "fruit-banana",
-  "fruit-orange",
-  "fruit-grape",
-  "fruit-mango",
-  "fruit-lemon",
-  "animal-cat",
-  "animal-dog",
-  "animal-rabbit",
+  "store-hat",
+  "store-t-shirt",
+  "store-shorts",
+  "store-dress",
+  "store-pants",
+  "store-skirt",
+  "restaurant-cherry",
+  "restaurant-orange",
+  "restaurant-banana",
 ]);
-assert.equal(sets2.fruit, 2);
-assert.equal(sets2.animal, 1);
+assert.equal(sets2.store, 2);
+assert.equal(sets2.restaurant, 1);
 assert.equal(getTotalCompletedSets([
-  "fruit-apple",
-  "fruit-banana",
-  "fruit-orange",
-  "fruit-grape",
-  "fruit-mango",
-  "fruit-lemon",
-  "animal-cat",
-  "animal-dog",
-  "animal-rabbit",
+  "store-hat",
+  "store-t-shirt",
+  "store-shorts",
+  "store-dress",
+  "store-pants",
+  "store-skirt",
+  "restaurant-cherry",
+  "restaurant-orange",
+  "restaurant-banana",
 ]), 3);
 
 // Mission completion & card reuse across missions
 assert.equal(
-  isMissionSatisfied(["fruit-apple", "fruit-banana", "fruit-orange"], "mission-01"),
+  isMissionSatisfied(["restaurant-cherry", "restaurant-orange", "restaurant-banana"], "mission-01"),
   true,
 );
 assert.equal(
-  isMissionSatisfied(["fruit-apple", "fruit-banana"], "mission-01"),
+  isMissionSatisfied(["restaurant-cherry", "restaurant-banana"], "mission-01"),
   false,
 );
 
 const claimable = getClaimableMissionIds({
   wordCardIds: [
-    "animal-cat",
-    "animal-dog",
-    "animal-rabbit",
-    "fruit-lemon",
+    "store-hat",
+    "store-t-shirt",
+    "store-shorts",
+    "restaurant-banana",
     "toy-kite",
   ],
   missionIds: ["mission-02", "mission-11"],
   completedMissionIds: ["mission-02"],
 });
-// animal-dog is reused in mission-11 and mission-02 is already completed
+// store-hat is reused in mission-11 and mission-02 is already completed
 assert.deepEqual(claimable, ["mission-11"]);
 
 console.log("collections.test.ts PASSED");

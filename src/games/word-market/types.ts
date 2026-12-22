@@ -1,6 +1,6 @@
 export type PlayerId = "host" | "guest";
 
-export type MarketCategory = "fruit" | "animal" | "toy" | "school";
+export type MarketCategory = "restaurant" | "store" | "toy" | "school";
 
 export type BoardSpaceType =
   | "start"
