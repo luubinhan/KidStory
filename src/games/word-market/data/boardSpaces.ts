@@ -2,6 +2,7 @@ import type { BoardSpace, MarketCategory } from "../types";
 import storeImage from "@/src/assets/games/wonder-word/store.jpg";
 import restaurantImage from "@/src/assets/games/wonder-word/restaurant.jpg";
 import homeImage from "@/src/assets/games/wonder-word/home.jpg";
+import locationImage from "@/src/assets/games/wonder-word/location.jpg";
 
 export const CATEGORY_META: Record<
   MarketCategory,
@@ -76,7 +77,7 @@ export const BOARD_SPACES = [
   // Right edge: (1,7) -> (6,7)
   { index: 8, type: "market", category: "restaurant", label: "Restaurant", emoji: "🍽️", image: restaurantImage, row: 1, col: 7 },
   { index: 9, type: "market", category: "people", label: "People", emoji: "👨‍👩‍👧‍👦", image: homeImage, row: 2, col: 7 },
-  { index: 10, type: "market", category: "place", label: "Place", emoji: "🗺️", row: 3, col: 7 },
+  { index: 10, type: "market", category: "place", label: "Place", emoji: "🗺️", image: locationImage, row: 3, col: 7 },
   { index: 11, type: "market", category: "store", label: "Store", emoji: "🛍️", image: storeImage, row: 4, col: 7 },
   { index: 12, type: "challenge", label: "Challenge", emoji: "❓", row: 5, col: 7 },
   { index: 13, type: "market", category: "school", label: "School", emoji: "📚", row: 6, col: 7 },
@@ -94,7 +95,7 @@ export const BOARD_SPACES = [
   // Left edge: (6,0) -> (1,0)
   { index: 22, type: "market", category: "restaurant", label: "Restaurant", emoji: "🍽️", image: restaurantImage, row: 6, col: 0 },
   { index: 23, type: "market", category: "store", label: "Store", emoji: "🛍️", image: storeImage, row: 5, col: 0 },
-  { index: 24, type: "market", category: "place", label: "Place", emoji: "🗺️", row: 4, col: 0 },
+  { index: 24, type: "market", category: "place", label: "Place", emoji: "🗺️", image: locationImage, row: 4, col: 0 },
   { index: 25, type: "market", category: "people", label: "People", emoji: "👨‍👩‍👧‍👦", image: homeImage, row: 3, col: 0 },
   { index: 26, type: "event", label: "Event", emoji: "⚡", row: 2, col: 0 },
   { index: 27, type: "market", category: "school", label: "School", emoji: "📚", row: 1, col: 0 },
