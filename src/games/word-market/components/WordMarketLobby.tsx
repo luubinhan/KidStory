@@ -446,9 +446,6 @@ function WinModePicker({
           )}
         >
           <div>🏆 Collection Race</div>
-          <div className="mt-0.5 font-normal text-slate-500">
-            First to 3 sets wins
-          </div>
         </button>
         <button
           type="button"
@@ -461,9 +458,6 @@ function WinModePicker({
           )}
         >
           <div>⏰ Timed Match</div>
-          <div className="mt-0.5 font-normal text-slate-500">
-            Highest score at timeout
-          </div>
         </button>
       </div>
 

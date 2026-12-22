@@ -77,7 +77,6 @@ export function WordMarketMerchantBar({ view }: WordMarketMerchantBarProps) {
           ) : (
             <span className="inline-flex items-center gap-1 text-amber-800">
               <Trophy className="h-3.5 w-3.5" />
-              First to 3 Sets Wins
             </span>
           )}
         </div>
