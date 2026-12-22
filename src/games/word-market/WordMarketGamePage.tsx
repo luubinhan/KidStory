@@ -13,6 +13,7 @@ import { WordMarketChallengeModal } from "./components/WordMarketChallengeModal"
 import { WordMarketCardEventModal } from "./components/WordMarketCardEventModal";
 import { WordMarketTradeModal } from "./components/WordMarketTradeModal";
 import { WordMarketRulebookModal } from "./components/WordMarketRulebookModal";
+import { WordMarketErrorModal } from "./components/WordMarketErrorModal";
 import { WordMarketEndScreen } from "./components/WordMarketEndScreen";
 import { WordMarketDiceRollOverlay } from "./components/WordMarketDiceRollOverlay";
 
@@ -245,6 +246,11 @@ export default function WordMarketGamePage() {
       <WordMarketRulebookModal
         open={rulesOpen}
         onClose={() => setRulesOpen(false)}
+      />
+
+      <WordMarketErrorModal
+        error={session.onlineError}
+        onClose={session.clearOnlineError}
       />
     </div>
   );

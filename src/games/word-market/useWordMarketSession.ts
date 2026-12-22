@@ -11,10 +11,12 @@ import type {
 } from "./types";
 import { createInitialGameState, reduceWordMarket } from "./lib/engine";
 import {
+  buildOnlineErrorDetails,
   createGuestTransport,
   createHostTransport,
   type GuestTransport,
   type HostTransport,
+  type OnlineErrorDetails,
 } from "./lib/peerTransport";
 import { generateRoomCode, normalizeRoomCode } from "./lib/roomCode";
 import { sanitizeView } from "./lib/sanitizeView";
@@ -53,6 +55,9 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
   const [isLocalMode, setIsLocalMode] = useState(false);
   const [status, setStatus] = useState<ConnectionStatus>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [onlineError, setOnlineError] = useState<OnlineErrorDetails | null>(
+    null,
+  );
   const [roomCode, setRoomCode] = useState<string>(
     initialRoomFromUrl ? normalizeRoomCode(initialRoomFromUrl) : "",
   );
@@ -95,27 +100,42 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
     guestTransportRef.current = null;
   }, []);
 
+  const clearOnlineError = useCallback(() => {
+    setOnlineError(null);
+  }, []);
+
+  const reportOnlineError = useCallback((details: OnlineErrorDetails) => {
+    console.error("[WordMarket Online Error]", details);
+    setErrorMessage(details.summary);
+    setOnlineError(details);
+  }, []);
+
   useEffect(() => {
     return () => {
       cleanupTransports();
     };
   }, [cleanupTransports]);
 
-  const broadcastState = useCallback((nextState: AuthoritativeGameState) => {
-    authStateRef.current = nextState;
-    setAuthState(nextState);
-    if (isLocalModeRef.current) {
-      const viewerId: PlayerId = nextState.pendingTrade
-        ? nextState.pendingTrade.to
-        : nextState.currentTurn;
-      setView(sanitizeView(nextState, viewerId));
-      return;
-    }
-    const hostView = sanitizeView(nextState, "host");
-    const guestView = sanitizeView(nextState, "guest");
-    setView(hostView);
-    hostTransportRef.current?.sendToGuest({ type: "VIEW", view: guestView });
-  }, []);
+  const broadcastState = useCallback(
+    (nextState: AuthoritativeGameState): boolean => {
+      authStateRef.current = nextState;
+      setAuthState(nextState);
+      if (isLocalModeRef.current) {
+        const viewerId: PlayerId = nextState.pendingTrade
+          ? nextState.pendingTrade.to
+          : nextState.currentTurn;
+        setView(sanitizeView(nextState, viewerId));
+        return true;
+      }
+      const hostView = sanitizeView(nextState, "host");
+      const guestView = sanitizeView(nextState, "guest");
+      setView(hostView);
+      return Boolean(
+        hostTransportRef.current?.sendToGuest({ type: "VIEW", view: guestView }),
+      );
+    },
+    [],
+  );
 
   const handleHostIncoming = useCallback(
     (msg: PeerMessage) => {
@@ -176,9 +196,17 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
       return;
     }
     if (msg.type === "ERROR") {
-      toast.error(msg.message);
+      reportOnlineError(
+        buildOnlineErrorDetails({
+          title: "Online Room Error",
+          summary: msg.message,
+          action: "connection",
+          roomCode: roomCode || undefined,
+          errorType: "remote-error",
+        }),
+      );
     }
-  }, []);
+  }, [reportOnlineError, roomCode]);
 
   const createRoom = useCallback(
     (profile: MerchantProfile, initialSettings: GameSettings) => {
@@ -196,6 +224,7 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
       authStateRef.current = null;
       setView(null);
       setErrorMessage(null);
+      setOnlineError(null);
       setRole("host");
       setStatus("creating");
 
@@ -219,21 +248,29 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
           toast.error("Opponent disconnected. Waiting for them to rejoin...");
         },
         onMessage: handleHostIncoming,
-        onError: (message) => {
-          setErrorMessage(message);
+        onError: (details) => {
+          cleanupTransports();
           setStatus("error");
-          toast.error(message);
+          reportOnlineError(details);
         },
       });
     },
-    [cleanupTransports, handleHostIncoming],
+    [cleanupTransports, handleHostIncoming, reportOnlineError],
   );
 
   const joinRoom = useCallback(
     (codeInput: string, profile: MerchantProfile) => {
       const normalized = normalizeRoomCode(codeInput);
       if (normalized.length < 4) {
-        toast.error("Please enter a valid room code.");
+        reportOnlineError(
+          buildOnlineErrorDetails({
+            title: "Cannot Join Room",
+            summary: "Please enter a valid room code (at least 4 characters).",
+            action: "join_room",
+            roomCode: normalized || codeInput.trim() || undefined,
+            errorType: "invalid-room-code",
+          }),
+        );
         return;
       }
 
@@ -251,6 +288,7 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
       authStateRef.current = null;
       setView(null);
       setErrorMessage(null);
+      setOnlineError(null);
       setRole("guest");
       setStatus("joining");
 
@@ -268,14 +306,14 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
           toast.error("Disconnected from Host.");
         },
         onMessage: handleGuestIncoming,
-        onError: (message) => {
-          setErrorMessage(message);
+        onError: (details) => {
+          cleanupTransports();
           setStatus("error");
-          toast.error(message);
+          reportOnlineError(details);
         },
       });
     },
-    [cleanupTransports, handleGuestIncoming],
+    [cleanupTransports, handleGuestIncoming, reportOnlineError],
   );
 
   const updateHostSettings = useCallback((nextSettings: GameSettings) => {
@@ -311,6 +349,7 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
       setRole("host");
       setStatus("connected");
       setErrorMessage(null);
+      setOnlineError(null);
       setRoomCode("");
       setMyProfile(p1);
       setOpponentProfile(p2);
@@ -339,16 +378,79 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
       );
       return;
     }
-    if (role !== "host" || !opponentProfileRef.current) return;
-    const initial = createInitialGameState({
-      hostName: myProfileRef.current.name.trim() || "Merchant 1",
-      hostAvatar: myProfileRef.current.avatar,
-      guestName: opponentProfileRef.current.name,
-      guestAvatar: opponentProfileRef.current.avatar,
-      settings: settingsRef.current,
-    });
-    broadcastState(initial);
-  }, [broadcastState, role, startLocalGame]);
+    if (role !== "host") {
+      reportOnlineError(
+        buildOnlineErrorDetails({
+          title: "Cannot Start Online Game",
+          summary: "Only the room host can start the online room game.",
+          action: "start_game",
+          roomCode: roomCode || undefined,
+          errorType: "not-host",
+        }),
+      );
+      return;
+    }
+    if (!opponentProfileRef.current) {
+      reportOnlineError(
+        buildOnlineErrorDetails({
+          title: "Cannot Start Online Game",
+          summary: "Player 2 has not joined the room yet.",
+          action: "start_game",
+          roomCode: roomCode || undefined,
+          errorType: "opponent-missing",
+        }),
+      );
+      return;
+    }
+    if (!hostTransportRef.current || !hostTransportRef.current.isConnected()) {
+      reportOnlineError(
+        buildOnlineErrorDetails({
+          title: "Cannot Start Online Game",
+          summary:
+            "PeerJS connection to Player 2 is not open. Please wait for them to reconnect or create a new room.",
+          action: "start_game",
+          roomCode: roomCode || undefined,
+          errorType: "connection-not-open",
+        }),
+      );
+      return;
+    }
+
+    try {
+      const initial = createInitialGameState({
+        hostName: myProfileRef.current.name.trim() || "Merchant 1",
+        hostAvatar: myProfileRef.current.avatar,
+        guestName: opponentProfileRef.current.name,
+        guestAvatar: opponentProfileRef.current.avatar,
+        settings: settingsRef.current,
+      });
+      const sent = broadcastState(initial);
+      if (!sent) {
+        reportOnlineError(
+          buildOnlineErrorDetails({
+            title: "Failed to Start Online Game",
+            summary:
+              "Could not send the initial game state to Player 2 over PeerJS.",
+            action: "start_game",
+            roomCode: roomCode || undefined,
+            errorType: "start-sync-failed",
+          }),
+        );
+      }
+    } catch (err) {
+      reportOnlineError(
+        buildOnlineErrorDetails({
+          title: "Failed to Start Online Game",
+          summary:
+            "An unexpected error occurred while starting the online room game.",
+          action: "start_game",
+          roomCode: roomCode || undefined,
+          err,
+          errorType: "start-game-exception",
+        }),
+      );
+    }
+  }, [broadcastState, reportOnlineError, role, roomCode, startLocalGame]);
 
   const sendIntent = useCallback(
     (intent: GameIntent) => {
@@ -385,14 +487,23 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
           }
         }
       } else if (role === "guest") {
-        if (!guestTransportRef.current) {
-          toast.error("Disconnected from Host. Please rejoin the room.");
+        if (!guestTransportRef.current || !guestTransportRef.current.isConnected()) {
+          reportOnlineError(
+            buildOnlineErrorDetails({
+              title: "Connection Lost",
+              summary:
+                "Disconnected from Host. Unable to send your action over PeerJS.",
+              action: "connection",
+              roomCode: roomCode || undefined,
+              errorType: "connection-not-open",
+            }),
+          );
           return;
         }
         guestTransportRef.current.sendToHost({ type: "INTENT", intent });
       }
     },
-    [broadcastState, role],
+    [broadcastState, reportOnlineError, role, roomCode],
   );
 
   const leaveRoom = useCallback(() => {
@@ -402,6 +513,7 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
     setRole(null);
     setStatus("idle");
     setErrorMessage(null);
+    setOnlineError(null);
     setOpponentProfile(null);
     setAuthState(null);
     authStateRef.current = null;
@@ -445,6 +557,8 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
     isLocalMode,
     status,
     errorMessage,
+    onlineError,
+    clearOnlineError,
     roomCode,
     myProfile,
     setMyProfile,
