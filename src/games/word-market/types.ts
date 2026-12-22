@@ -114,8 +114,7 @@ export type LuckyBoxEffectType =
   | "coins_4"
   | "free_coupon"
   | "lose_1"
-  | "steal_1"
-  | "double_next_challenge";
+  | "steal_1";
 
 export type LuckyBoxCard = {
   id: string;

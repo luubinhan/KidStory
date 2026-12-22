@@ -974,12 +974,6 @@ function applyLuckyBoxCard(
       }
       next = updatePlayer(next, actorId, (p) => ({ ...p, coins: p.coins + 1 }));
       break;
-    case "double_next_challenge":
-      next = updatePlayer(next, actorId, (p) => ({
-        ...p,
-        buffs: { ...p.buffs, doubleReward: true },
-      }));
-      break;
   }
 
   return {

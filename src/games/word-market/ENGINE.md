@@ -113,7 +113,7 @@ Guard order in `reduceWordMarket`:
 | `freeShopping` | event `free_shopping`, lucky `free_coupon` | On any successful buy (unless the buy used `specialDiscount`) |
 | `priceIncrease` | event `price_increase` | Same as `freeShopping` |
 | `specialDiscount` | event `special_discount` | On buying a card with base price ≤ 2 (that card is free; other buffs preserved) |
-| `doubleReward` | event `double_reward`, lucky `double_next_challenge` | Only on a **correct** challenge answer (doubles reward) |
+| `doubleReward` | event `double_reward` | Only on a **correct** challenge answer (doubles reward) |
 | `marketClosed` | event `market_closed` | On `SKIP_MARKET` at the next blocked market (buy is rejected while blocked) |
 
 `getEffectiveCardPrice(basePrice, buffs)`: if `specialDiscount && basePrice <= 2` → 0; else `basePrice - freeShopping + priceIncrease`, floored at 0.
@@ -145,7 +145,6 @@ Guard order in `reduceWordMarket`:
 | `lose_1` | −1 (floored at 0) |
 | `steal_1` | Opponent −1 if they have any; actor **always** +1 |
 | `free_coupon` | `freeShopping` buff |
-| `double_next_challenge` | `doubleReward` buff |
 
 ## Trading
 
