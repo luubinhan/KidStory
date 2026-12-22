@@ -197,20 +197,20 @@ const almostWon = {
         "store-hat",
         "store-t-shirt",
         "store-shorts",
-        "toy-ball",
-        "toy-doll",
+        "people-father",
+        "people-mother",
       ],
     },
   },
   activeMarket: {
-    category: "toy" as const,
-    drawnCardIds: ["toy-car", "toy-kite", "toy-robot"],
+    category: "people" as const,
+    drawnCardIds: ["people-brother", "people-sister", "people-cousin"],
     blockedByClosed: false,
   },
 };
 const won = reduceWordMarket(almostWon, "host", {
   type: "BUY_WORD_CARD",
-  cardId: "toy-car",
+  cardId: "people-brother",
 });
 assert.equal(won.phase, "ended");
 assert.equal(won.result?.reason, "collection_race");

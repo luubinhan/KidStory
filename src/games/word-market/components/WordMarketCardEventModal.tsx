@@ -52,7 +52,7 @@ export function WordMarketCardEventModal({
         {reveal.coinDelta !== 0 && (
           <div
             className={cn(
-              "mt-4 inline-flex items-center gap-1.5 rounded-full px-4 py-1 text-sm font-black",
+              "mt-4 inline-flex items-center gap-1.5 rounded-full px-4 py-1 text-2xl font-black",
               reveal.coinDelta > 0
                 ? "bg-emerald-100 text-emerald-700"
                 : "bg-rose-100 text-rose-700",

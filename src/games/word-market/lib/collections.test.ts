@@ -58,7 +58,7 @@ const claimable = getClaimableMissionIds({
     "store-t-shirt",
     "store-shorts",
     "restaurant-banana",
-    "toy-kite",
+    "people-sister",
   ],
   missionIds: ["mission-02", "mission-11"],
   completedMissionIds: ["mission-02"],

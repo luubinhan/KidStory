@@ -134,7 +134,7 @@ export function WordMarketChallengeModal({
 
         {card.type === "spell_it" && (
           <div className="mb-5 rounded-2xl bg-orange-50 p-4 text-center">
-            <div className="text-5xl">{card.emoji}</div>
+            <div className="text-8xl">{card.emoji}</div>
             <p className="mt-1 text-sm font-bold text-slate-700">
               {card.vietnamese}
             </p>

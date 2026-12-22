@@ -25,6 +25,8 @@ export function WordMarketShopModal({
 
   const isMyTurn = view.currentTurn === view.viewerId;
   const meta = CATEGORY_META[offer.category];
+  const isPeopleCategory = offer.category === "people";
+  const actionVerb = isPeopleCategory ? "Call" : "Buy";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
@@ -106,11 +108,11 @@ export function WordMarketShopModal({
                         </button>
                       </div>
 
-                      <div className="my-2 flex h-14 items-center justify-center">
+                      <div className="my-2 flex h-24 items-center justify-center">
                         <WordCardVisual
                           card={card}
-                          imgClassName="h-14 w-14"
-                          emojiClassName="text-5xl"
+                          imgClassName="h-24 w-24 rounded-4xl"
+                          emojiClassName="text-8xl"
                         />
                       </div>
                       <div className="text-base font-black tracking-wide text-slate-900">
@@ -136,10 +138,12 @@ export function WordMarketShopModal({
                         )}
                       >
                         {effectivePrice === 0 ? (
-                          "Buy FREE! 🏷️"
+                          `${actionVerb} FREE! 🏷️`
                         ) : (
                           <>
-                            <span>Buy • {effectivePrice}</span>
+                            <span>
+                              {actionVerb} • {effectivePrice}
+                            </span>
                             <img src={coinImg} alt="coin" className="h-3.5 w-3.5 object-contain" />
                           </>
                         )}
@@ -162,7 +166,7 @@ export function WordMarketShopModal({
                   onClick={onSkip}
                   className="rounded-xl cursor-pointer w-full border border-slate-300 bg-white px-4 py-2 text-l font-bold text-slate-600 hover:bg-slate-50"
                 >
-                  Skip Buying
+                  {isPeopleCategory ? "Skip Calling" : "Skip Buying"}
                 </button>
               </div>
             )}

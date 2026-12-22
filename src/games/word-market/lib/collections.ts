@@ -5,7 +5,7 @@ import type { MarketCategory, PlayerState } from "../types";
 export const CATEGORIES: readonly MarketCategory[] = [
   "restaurant",
   "store",
-  "toy",
+  "people",
   "school",
 ];
 
@@ -16,7 +16,7 @@ export function getDistinctCardsByCategory(
   const grouped: Record<MarketCategory, string[]> = {
     restaurant: [],
     store: [],
-    toy: [],
+    people: [],
     school: [],
   };
 
@@ -38,7 +38,7 @@ export function getCompletedSetsByCategory(
   return {
     restaurant: Math.floor(grouped.restaurant.length / 3),
     store: Math.floor(grouped.store.length / 3),
-    toy: Math.floor(grouped.toy.length / 3),
+    people: Math.floor(grouped.people.length / 3),
     school: Math.floor(grouped.school.length / 3),
   };
 }
@@ -48,7 +48,7 @@ export function getTotalCompletedSets(wordCardIds: readonly string[]): number {
   return (
     byCategory.restaurant +
     byCategory.store +
-    byCategory.toy +
+    byCategory.people +
     byCategory.school
   );
 }
