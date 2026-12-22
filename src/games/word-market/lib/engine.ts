@@ -136,6 +136,7 @@ export function createInitialGameState(params: {
         store: shuffle(WORD_CARD_IDS_BY_CATEGORY.store, rng),
         people: shuffle(WORD_CARD_IDS_BY_CATEGORY.people, rng),
         school: shuffle(WORD_CARD_IDS_BY_CATEGORY.school, rng),
+        place: shuffle(WORD_CARD_IDS_BY_CATEGORY.place, rng),
       },
       challenges: shuffle(
         CHALLENGE_CARDS.map((c) => c.id),
@@ -666,29 +667,6 @@ function resolveSpace(
         emoji: "⭐",
         description: "Great job exploring Word Market! Receive 2 free coins.",
         coinDelta: 2,
-      },
-    };
-  }
-
-  if (space.type === "delivery") {
-    const sets = getTotalCompletedSets(me.wordCardIds);
-    const reward = sets > 0 ? 3 : 0;
-    const next = updatePlayer(state, actorId, (p) => ({
-      ...p,
-      coins: p.coins + reward,
-    }));
-    return {
-      ...next,
-      phase: "resolve_card",
-      activeCardReveal: {
-        kind: "delivery",
-        title: reward > 0 ? "Express Delivery!" : "Delivery Station",
-        emoji: "🚚",
-        description:
-          reward > 0
-            ? "You delivered a completed Collection Set and earned 3 bonus coins! (Your cards stay in your collection.)"
-            : "Collect 3 different Word Cards in the same category first to earn +3 coins on Delivery!",
-        coinDelta: reward,
       },
     };
   }

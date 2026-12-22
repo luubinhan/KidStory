@@ -66,4 +66,13 @@ const claimable = getClaimableMissionIds({
 // store-hat is reused in mission-11 and mission-02 is already completed
 assert.deepEqual(claimable, ["mission-11"]);
 
+// Place category sets
+const placeSets = getCompletedSetsByCategory([
+  "place-school",
+  "place-hospital",
+  "place-park",
+]);
+assert.equal(placeSets.place, 1);
+assert.equal(getTotalCompletedSets(["place-school", "place-hospital", "place-park"]), 1);
+
 console.log("collections.test.ts PASSED");

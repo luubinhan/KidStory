@@ -252,4 +252,25 @@ assert.equal(won.phase, "ended");
 assert.equal(won.result?.reason, "collection_race");
 assert.equal(won.result?.winnerId, "host");
 
+// 9. Landing on former Delivery space (index 10) resolves as Place market
+const beforePlace = {
+  ...initial,
+  currentTurn: "host" as const,
+  phase: "turn_roll" as const,
+  players: {
+    ...initial.players,
+    host: { ...initial.players.host, position: 9, coins: 10 },
+  },
+};
+const landedOnPlace = reduceWordMarket(
+  beforePlace,
+  "host",
+  { type: "ROLL_DICE" },
+  fixedRng([0.0]), // roll = 1 -> index 10 (Place)
+);
+assert.equal(landedOnPlace.players.host.position, 10);
+assert.equal(landedOnPlace.phase, "resolve_market");
+assert.equal(landedOnPlace.activeMarket?.category, "place");
+assert.equal(landedOnPlace.activeMarket?.drawnCardIds.length, 3);
+
 console.log("engine.test.ts PASSED");

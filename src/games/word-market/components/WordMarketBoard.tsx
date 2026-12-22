@@ -28,8 +28,6 @@ function spaceClasses(space: BoardSpace): string {
       return "bg-purple-100 border-purple-400 text-purple-900";
     case "lucky_box":
       return "bg-teal-100 border-teal-400 text-teal-900";
-    case "delivery":
-      return "bg-lime-100 border-lime-500 text-lime-900";
     case "bonus":
       return "bg-yellow-100 border-yellow-500 text-yellow-950";
     default:

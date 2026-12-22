@@ -56,7 +56,7 @@ UI components ──intent──▶ useWordMarketSession ──▶ reduceWordMar
 turn_roll ──ROLL_DICE──▶ resolveSpace(...)
    │                       ├─ market        → resolve_market   ──BUY_WORD_CARD / SKIP_MARKET──▶ turn_manage
    │                       ├─ challenge     → resolve_challenge ──SUBMIT_CHALLENGE──▶ (answered) ──CONFIRM_MODAL──▶ turn_manage
-   │                       ├─ event/lucky/delivery/bonus/start → resolve_card ──CONFIRM_MODAL──▶ turn_manage
+   │                       ├─ event/lucky/bonus/start → resolve_card ──CONFIRM_MODAL──▶ turn_manage
    │                       └─ (unknown type) → turn_manage
 turn_manage ──END_TURN──▶ turn_roll (other player, turnNumber+1)
 
@@ -94,7 +94,6 @@ Guard order in `reduceWordMarket`:
 |-------|-------|--------|
 | `start` | `resolve_card` | Reveal only (`coinDelta: 2` is display; coins already added in `ROLL_DICE`) |
 | `bonus` | `resolve_card` | +2 coins |
-| `delivery` | `resolve_card` | +3 coins if player has ≥1 completed set; cards are kept |
 | `market` | `resolve_market` | If `buffs.marketClosed`: `drawnCardIds: []`, `blockedByClosed: true`. Else draw 3 from that category deck |
 | `challenge` | `resolve_challenge` | Draw 1 challenge card |
 | `event` | `resolve_card` | Draw 1 event → `applyEventCard` |

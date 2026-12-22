@@ -1,6 +1,6 @@
 export type PlayerId = "host" | "guest";
 
-export type MarketCategory = "restaurant" | "store" | "people" | "school";
+export type MarketCategory = "restaurant" | "store" | "people" | "school" | "place";
 
 export type BoardSpaceType =
   | "start"
@@ -8,7 +8,6 @@ export type BoardSpaceType =
   | "challenge"
   | "event"
   | "lucky_box"
-  | "delivery"
   | "bonus";
 
 export type BoardSpace = {
@@ -186,7 +185,7 @@ export type ActiveChallengeState = {
 };
 
 export type ActiveCardReveal = {
-  kind: "event" | "lucky_box" | "delivery" | "bonus" | "start";
+  kind: "event" | "lucky_box" | "bonus" | "start";
   title: string;
   emoji: string;
   description: string;

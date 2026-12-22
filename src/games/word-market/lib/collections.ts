@@ -7,6 +7,7 @@ export const CATEGORIES: readonly MarketCategory[] = [
   "store",
   "people",
   "school",
+  "place",
 ];
 
 export function getDistinctCardsByCategory(
@@ -18,6 +19,7 @@ export function getDistinctCardsByCategory(
     store: [],
     people: [],
     school: [],
+    place: [],
   };
 
   for (const id of wordCardIds) {
@@ -40,6 +42,7 @@ export function getCompletedSetsByCategory(
     store: Math.floor(grouped.store.length / 3),
     people: Math.floor(grouped.people.length / 3),
     school: Math.floor(grouped.school.length / 3),
+    place: Math.floor(grouped.place.length / 3),
   };
 }
 
@@ -49,7 +52,8 @@ export function getTotalCompletedSets(wordCardIds: readonly string[]): number {
     byCategory.restaurant +
     byCategory.store +
     byCategory.people +
-    byCategory.school
+    byCategory.school +
+    byCategory.place
   );
 }
 

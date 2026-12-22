@@ -51,6 +51,15 @@ export const CATEGORY_META: Record<
     textClass: "text-amber-900",
     badgeClass: "bg-amber-500 text-white",
   },
+  place: {
+    name: "Place",
+    shortName: "Place",
+    emoji: "🗺️",
+    bgClass: "bg-indigo-100",
+    borderClass: "border-indigo-400",
+    textClass: "text-indigo-900",
+    badgeClass: "bg-indigo-500 text-white",
+  },
 };
 
 export const BOARD_SPACES = [
@@ -67,7 +76,7 @@ export const BOARD_SPACES = [
   // Right edge: (1,7) -> (6,7)
   { index: 8, type: "market", category: "restaurant", label: "Restaurant", emoji: "🍽️", image: restaurantImage, row: 1, col: 7 },
   { index: 9, type: "market", category: "people", label: "People", emoji: "👨‍👩‍👧‍👦", image: homeImage, row: 2, col: 7 },
-  { index: 10, type: "delivery", label: "Delivery", emoji: "🚚", row: 3, col: 7 },
+  { index: 10, type: "market", category: "place", label: "Place", emoji: "🗺️", row: 3, col: 7 },
   { index: 11, type: "market", category: "store", label: "Store", emoji: "🛍️", image: storeImage, row: 4, col: 7 },
   { index: 12, type: "challenge", label: "Challenge", emoji: "❓", row: 5, col: 7 },
   { index: 13, type: "market", category: "school", label: "School", emoji: "📚", row: 6, col: 7 },
@@ -85,7 +94,7 @@ export const BOARD_SPACES = [
   // Left edge: (6,0) -> (1,0)
   { index: 22, type: "market", category: "restaurant", label: "Restaurant", emoji: "🍽️", image: restaurantImage, row: 6, col: 0 },
   { index: 23, type: "market", category: "store", label: "Store", emoji: "🛍️", image: storeImage, row: 5, col: 0 },
-  { index: 24, type: "delivery", label: "Delivery", emoji: "🚚", row: 4, col: 0 },
+  { index: 24, type: "market", category: "place", label: "Place", emoji: "🗺️", row: 4, col: 0 },
   { index: 25, type: "market", category: "people", label: "People", emoji: "👨‍👩‍👧‍👦", image: homeImage, row: 3, col: 0 },
   { index: 26, type: "event", label: "Event", emoji: "⚡", row: 2, col: 0 },
   { index: 27, type: "market", category: "school", label: "School", emoji: "📚", row: 1, col: 0 },
