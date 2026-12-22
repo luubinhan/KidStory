@@ -42,10 +42,10 @@ export default function WordMarketGamePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-amber-50 via-orange-50/60 to-sky-50 pb-12">
+    <div className="min-h-screen bg-gradient-to-b from-amber-50 via-orange-50/60 to-sky-50 pb-6">
       {/* Top Bar */}
       <header className="sticky top-0 z-30 border-b border-amber-200/80 bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2">
           <div className="flex items-center gap-3">
             <Link
               to="/games-v2"
@@ -88,7 +88,7 @@ export default function WordMarketGamePage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-3 py-5 sm:px-4">
+      <main className="mx-auto max-w-7xl px-3 py-3 sm:px-4">
         {/* Opponent Disconnect Banner */}
         {session.status === "opponent_disconnected" && session.view && (
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-rose-300 bg-rose-50 px-4 py-3 text-sm font-bold text-rose-800">
@@ -140,11 +140,11 @@ export default function WordMarketGamePage() {
 
         {/* Phase 3: Active Board & Merchant Dashboard */}
         {session.view && session.view.phase !== "ended" && (
-          <div className="space-y-4">
+          <div className="space-y-3">
             <WordMarketMerchantBar view={session.view} />
 
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
-              <div className="lg:col-span-7">
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-start">
+              <div className="lg:col-span-8">
                 <WordMarketBoard
                   view={session.view}
                   mePosition={pawnAnim.displayedPositions[session.view.me.id]}
@@ -157,7 +157,7 @@ export default function WordMarketGamePage() {
                 />
               </div>
 
-              <div className="lg:col-span-5">
+              <div className="lg:col-span-4">
                 <WordMarketMerchantBoard
                   view={session.view}
                   onClaimMission={(missionId) =>

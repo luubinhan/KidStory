@@ -54,9 +54,9 @@ export function WordMarketBoard({
   const activeOppPos = opponentPosition ?? view.opponent.position;
 
   return (
-    <div className="mx-auto w-full max-w-[680px] rounded-3xl border-4 border-amber-300 bg-amber-50/90 p-2 shadow-xl sm:p-3">
+    <div className="mx-auto w-full max-w-[960px] rounded-3xl border-4 border-amber-300 bg-amber-50/90 p-1.5 shadow-xl sm:p-2">
       <div
-        className="grid aspect-square w-full grid-cols-8 grid-rows-8 gap-1 sm:gap-1.5"
+        className="grid aspect-square w-full grid-cols-[1.4fr_repeat(6,minmax(0,1fr))_1.4fr] grid-rows-[1.4fr_repeat(6,minmax(0,1fr))_1.4fr] gap-0.5 sm:gap-1"
       >
         {BOARD_SPACES.map((space: BoardSpace) => {
           const hasMe = activeMePos === space.index;
@@ -82,10 +82,10 @@ export function WordMarketBoard({
             >
               {!space.image && (
                 <>
-                  <span className="text-base leading-none sm:text-xl">
+                  <span className="text-lg leading-none sm:text-2xl">
                     {space.emoji}
                   </span>
-                  <span className="mt-0.5 hidden text-[9px] font-extrabold uppercase leading-tight sm:block">
+                  <span className="mt-0.5 hidden text-[10px] font-extrabold uppercase leading-tight sm:block">
                     {space.label}
                   </span>
                 </>
@@ -139,7 +139,7 @@ export function WordMarketBoard({
                       : "cursor-not-allowed",
                   )}
                 >
-                  <img src={DiceImage} alt="Dice" className="h-14 w-14" />
+                  <img src={DiceImage} alt="Dice" className="h-16 w-16 sm:h-20 sm:w-20" />
                 </button>
               )}
               

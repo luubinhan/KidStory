@@ -39,7 +39,7 @@ export function WordMarketMerchantBoard({
   if (view.me.buffs.marketClosed) activeBuffLabels.push("🚪 Next Market Closed");
 
   return (
-    <div className="space-y-4 rounded-3xl border-2 border-slate-200 bg-white/95 p-4 shadow-lg">
+    <div className="space-y-3 rounded-3xl border-2 border-slate-200 bg-white/95 p-3 shadow-lg">
       {/* Action Row */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div>
@@ -86,7 +86,7 @@ export function WordMarketMerchantBoard({
 
       {/* Private Mission Cards */}
       <div>
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1">
           {view.me.missionIds.map((missionId) => {
             const mission = MISSION_CARD_MAP[missionId];
             if (!mission) return null;
