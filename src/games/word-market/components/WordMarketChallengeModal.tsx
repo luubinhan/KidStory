@@ -87,7 +87,7 @@ export function WordMarketChallengeModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-lg rounded-3xl border-2 border-orange-300 bg-white p-6 shadow-2xl">
+      <div className="w-full max-w-lg overflow-y-auto rounded-3xl border-2 border-orange-300 bg-white p-6 shadow-2xl">
         <div className="mb-4 flex items-center justify-between">
           <div>
             <span className="inline-block rounded-full bg-orange-100 px-2.5 py-0.5 text-[11px] font-extrabold uppercase text-orange-700">

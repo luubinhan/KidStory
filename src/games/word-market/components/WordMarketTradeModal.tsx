@@ -40,7 +40,7 @@ export function WordMarketTradeModal({
   if (pending && pending.to === view.viewerId) {
     return (
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-        <div className="w-full max-w-md rounded-3xl border-2 border-sky-300 bg-white p-6 shadow-2xl">
+        <div className="w-full overflow-y-auto max-w-md rounded-3xl border-2 border-sky-300 bg-white p-6 shadow-2xl">
           <div className="mb-3 flex items-center gap-2">
             <ArrowRightLeft className="h-5 w-5 text-sky-600" />
             <h3 className="text-lg font-black text-slate-800">

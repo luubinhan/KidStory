@@ -29,7 +29,7 @@ export function WordMarketCardEventModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
       <div
         className={cn(
-          "w-full max-w-md rounded-3xl border-2 bg-white p-6 text-center shadow-2xl",
+          "w-full max-w-md overflow-y-auto rounded-3xl border-2 bg-white p-6 text-center shadow-2xl",
           accent,
         )}
       >
