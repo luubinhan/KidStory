@@ -30,7 +30,7 @@ export function WordMarketShopModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-2xl rounded-3xl border-2 border-amber-200 bg-white p-5 shadow-2xl sm:p-6">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border-2 border-amber-200 bg-white p-5 shadow-2xl sm:p-6">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="text-3xl">{meta.emoji}</span>
@@ -97,16 +97,6 @@ export function WordMarketShopModal({
                     )}
                   >
                     <div>
-                      <div className="flex items-center justify-between text-[10px] font-bold">
-                        <button
-                          type="button"
-                          onClick={() => onSpeakWord(card.word)}
-                          className="cursor-pointer rounded-full bg-white/80 p-1 text-slate-600 hover:bg-white"
-                          title="Listen"
-                        >
-                          <Volume2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
 
                       <div className="my-2 flex h-24 items-center justify-center">
                         <WordCardVisual
@@ -116,7 +106,14 @@ export function WordMarketShopModal({
                         />
                       </div>
                       <div className="text-base font-black tracking-wide text-slate-900">
-                        {card.word}
+                        {card.word} <button
+                          type="button"
+                          onClick={() => onSpeakWord(card.word)}
+                          className="cursor-pointer rounded-full bg-white/80 p-1 text-slate-600 hover:bg-white"
+                          title="Listen"
+                        >
+                          <Volume2 className="h-3.5 w-3.5" />
+                        </button>
                       </div>
                       {alreadyOwned && isMyTurn && (
                         <div className="mt-1 inline-block rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-bold text-slate-500">
