@@ -57,9 +57,7 @@ export function WordMarketShopModal({
               </h3>
               <p className="text-xs text-slate-500">
                 {isMyTurn
-                  ? offer.blockedByClosed
-                    ? "This shop is closed right now!"
-                    : ""
+                  ? ""
                   : `${view.opponent.name} is shopping at ${meta.name}...`}
               </p>
             </div>
@@ -72,29 +70,7 @@ export function WordMarketShopModal({
           )}
         </div>
 
-        {offer.blockedByClosed ? (
-          <div className="rounded-2xl border-2 border-dashed border-purple-300 bg-purple-50 p-6 text-center">
-            <div className="text-4xl">🚪</div>
-            <p className="mt-2 text-base font-extrabold text-purple-900">
-              Market Closed!
-            </p>
-            <p className="mt-1 text-xs text-purple-700">
-              Because of the Market Closed event, you skip this purchase
-              opportunity.
-            </p>
-            {isMyTurn && (
-              <button
-                type="button"
-                onClick={onSkip}
-                className="mt-4 rounded-xl bg-purple-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-purple-700"
-              >
-                Continue
-              </button>
-            )}
-          </div>
-        ) : (
-          <>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               {offer.drawnCardIds.map((cardId) => {
                 const card = WORD_CARD_MAP[cardId];
                 if (!card) return null;
@@ -192,8 +168,6 @@ export function WordMarketShopModal({
                 </button>
               </div>
             )}
-          </>
-        )}
       </div>
     </div>
   );

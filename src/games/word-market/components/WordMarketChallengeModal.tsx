@@ -69,6 +69,32 @@ export function WordMarketChallengeModal({
   }, [challengeState?.cardId, challengeState?.rewardWordCardId]);
 
   useEffect(() => {
+    if (!isLuckyBoxSpell || !challengeState || challengeState.answered) return;
+    if (typeof window === "undefined") return;
+
+    let cancelled = false;
+    void (async () => {
+      try {
+        const src = await resolveAudioSrc(goldSoundUrl);
+        if (cancelled) return;
+        const audio = new Audio(src);
+        await audio.play();
+      } catch {
+        // ignore blocked or failed audio playback
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    isLuckyBoxSpell,
+    challengeState?.cardId,
+    challengeState?.rewardWordCardId,
+    view.turnNumber,
+  ]);
+
+  useEffect(() => {
     if (!challengeState?.answered || !challengeState.isCorrect) return;
     if (typeof window === "undefined") return;
 
@@ -363,7 +389,7 @@ export function WordMarketChallengeModal({
                     ? `😅 Not quite! Correct answer: ${rewardWordCard.word}`
                     : `😅 ${view.opponent.name} missed the Lucky Box spelling challenge.`
                 : challengeState.isCorrect
-                  ? `🎉 Correct! +${challengeState.coinsAwarded} coin${challengeState.coinsAwarded === 1 ? "" : "s"}${challengeState.doubled ? " (×2 Double Reward!)" : ""}`
+                  ? `🎉 Correct! +${challengeState.coinsAwarded} coin${challengeState.coinsAwarded === 1 ? "" : "s"}`
                   : `😅 Not quite! Correct answer: ${card!.type === "spell_it" ? card!.word : card!.correctAnswer}`}
             </p>
             {isMyTurn && (

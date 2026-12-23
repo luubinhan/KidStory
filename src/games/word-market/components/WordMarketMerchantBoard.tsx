@@ -33,10 +33,6 @@ export function WordMarketMerchantBoard({
 
   const activeBuffLabels: string[] = [];
   if (view.me.buffs.freeShopping) activeBuffLabels.push("🎟️ −1 coin next buy");
-  if (view.me.buffs.specialDiscount) activeBuffLabels.push("🏷️ Free card ≤ 2 coins");
-  if (view.me.buffs.doubleReward) activeBuffLabels.push("✨ ×2 next Challenge");
-  if (view.me.buffs.priceIncrease) activeBuffLabels.push("📈 +1 coin next buy");
-  if (view.me.buffs.marketClosed) activeBuffLabels.push("🚪 Next Market Closed");
 
   return (
     <div className="space-y-3 rounded-3xl border-2 border-slate-200 bg-white/95 p-3 shadow-lg">

@@ -85,15 +85,10 @@ export type ChallengeCard =
 
 export type EventEffectType =
   | "lucky_day"
-  | "free_shopping"
   | "lost_wallet"
-  | "double_reward"
   | "market_festival"
   | "generous_customer"
-  | "price_increase"
   | "gift_exchange"
-  | "special_discount"
-  | "market_closed"
   | "find_treasure"
   | "kind_neighbor";
 
@@ -103,7 +98,6 @@ export type EventCard = {
   title: string;
   emoji: string;
   description: string;
-  isKeptForLater: boolean;
 };
 
 export type LuckyBoxEffectType =
@@ -130,10 +124,6 @@ export type GameSettings = {
 
 export type PlayerBuffs = {
   freeShopping: boolean;
-  doubleReward: boolean;
-  priceIncrease: boolean;
-  specialDiscount: boolean;
-  marketClosed: boolean;
 };
 
 export type PlayerState = {
@@ -170,7 +160,6 @@ export type TurnPhase =
 export type ActiveMarketOffer = {
   category: MarketCategory;
   drawnCardIds: string[];
-  blockedByClosed: boolean;
 };
 
 export type ActiveChallengeState = {
@@ -180,7 +169,6 @@ export type ActiveChallengeState = {
   submittedAnswer: string | null;
   isCorrect: boolean | null;
   coinsAwarded: number;
-  doubled: boolean;
 };
 
 export type ActiveCardReveal = {

@@ -7,15 +7,6 @@ export const EVENT_CARDS = [
     title: "Lucky Day!",
     emoji: "🍀",
     description: "What a sunny day at the market! Receive 3 free coins.",
-    isKeptForLater: false,
-  },
-  {
-    id: "event-02",
-    effect: "free_shopping",
-    title: "Voucher Giảm Giá",
-    emoji: "🎟️",
-    description: "Giảm giá 1 đồng cho lần mua tiếp theo!",
-    isKeptForLater: true,
   },
   {
     id: "event-03",
@@ -23,15 +14,6 @@ export const EVENT_CARDS = [
     title: "Lost Wallet",
     emoji: "👛",
     description: "Bạn làm rơi ví và mất 2 đồng.",
-    isKeptForLater: false,
-  },
-  {
-    id: "event-04",
-    effect: "double_reward",
-    title: "Double Reward",
-    emoji: "✨",
-    description: "Nhân đôi phần thưởng từ Thử thách tiếp theo mà bạn hoàn thành!",
-    isKeptForLater: true,
   },
   {
     id: "event-05",
@@ -39,7 +21,6 @@ export const EVENT_CARDS = [
     title: "Ngày Nhận Lương",
     emoji: "💼",
     description: "Bạn nhận được 5 đồng từ công việc!",
-    isKeptForLater: false,
   },
   {
     id: "event-06",
@@ -47,15 +28,6 @@ export const EVENT_CARDS = [
     title: "Generous Customer",
     emoji: "🛍️",
     description: "Khách hàng thân thiết tặng bạn 2 đồng!",
-    isKeptForLater: false,
-  },
-  {
-    id: "event-07",
-    effect: "price_increase",
-    title: "Price Increase",
-    emoji: "📈",
-    description: "Lần mua Thẻ Từ tiếp theo của bạn sẽ tốn thêm 1 đồng xu.",
-    isKeptForLater: true,
   },
   {
     id: "event-08",
@@ -63,23 +35,6 @@ export const EVENT_CARDS = [
     title: "Gift Exchange",
     emoji: "🤝",
     description: "Offer a 1-for-1 Word Card swap with your opponent (or get +1 coin if no swap).",
-    isKeptForLater: false,
-  },
-  {
-    id: "event-09",
-    effect: "special_discount",
-    title: "Special Discount",
-    emoji: "🏷️",
-    description: "Your next Word Card costing 2 coins or less is FREE!",
-    isKeptForLater: true,
-  },
-  {
-    id: "event-10",
-    effect: "market_closed",
-    title: "Market Closed",
-    emoji: "🚪",
-    description: "The shopkeeper is on break — skip your next Market purchase.",
-    isKeptForLater: true,
   },
   {
     id: "event-11",
@@ -87,7 +42,6 @@ export const EVENT_CARDS = [
     title: "Find a Treasure!",
     emoji: "💎",
     description: "You found a shiny coin chest! Receive 5 coins.",
-    isKeptForLater: false,
   },
   {
     id: "event-12",
@@ -95,7 +49,6 @@ export const EVENT_CARDS = [
     title: "Kind Neighbor",
     emoji: "💝",
     description: "Your opponent kindly shares 1 coin with you!",
-    isKeptForLater: false,
   },
 ] as const satisfies readonly EventCard[];
 

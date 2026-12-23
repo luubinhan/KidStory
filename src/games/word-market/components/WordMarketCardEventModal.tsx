@@ -1,4 +1,7 @@
+import { useEffect } from "react";
 import coinImg from "@/src/assets/coin.webp";
+import goldSoundUrl from "@/src/assets/sound/gold.mp3";
+import { prefetchAudioUrls, resolveAudioSrc } from "@/src/lib/audioUrlCache";
 import { cn } from "@/src/lib/utils";
 import type { PlayerView } from "../types";
 
@@ -14,6 +17,29 @@ export function WordMarketCardEventModal({
   onOpenGiftExchange,
 }: WordMarketCardEventModalProps) {
   const reveal = view.activeCardReveal;
+
+  useEffect(() => {
+    if (reveal?.kind !== "lucky_box") return;
+    if (typeof window === "undefined") return;
+
+    prefetchAudioUrls([goldSoundUrl]);
+    let cancelled = false;
+    void (async () => {
+      try {
+        const src = await resolveAudioSrc(goldSoundUrl);
+        if (cancelled) return;
+        const audio = new Audio(src);
+        await audio.play();
+      } catch {
+        // ignore blocked or failed audio playback
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [reveal?.kind, reveal?.title, view.turnNumber]);
+
   if (!reveal) return null;
 
   const isMyTurn = view.currentTurn === view.viewerId;

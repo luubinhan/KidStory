@@ -27,10 +27,6 @@ const MAX_LOG_ENTRIES = 20;
 export function emptyBuffs(): PlayerBuffs {
   return {
     freeShopping: false,
-    doubleReward: false,
-    priceIncrease: false,
-    specialDiscount: false,
-    marketClosed: false,
   };
 }
 
@@ -66,12 +62,7 @@ export function getEffectiveCardPrice(
   basePrice: number,
   buffs: PlayerBuffs,
 ): number {
-  if (buffs.specialDiscount && basePrice <= 2) {
-    return 0;
-  }
-  let price = basePrice;
-  if (buffs.freeShopping) price -= 1;
-  if (buffs.priceIncrease) price += 1;
+  const price = buffs.freeShopping ? basePrice - 1 : basePrice;
   return Math.max(0, price);
 }
 
@@ -462,8 +453,8 @@ export function reduceWordMarket(
 
     case "BUY_WORD_CARD": {
       if (state.phase !== "resolve_market" || !state.activeMarket) return state;
-      const { category, drawnCardIds, blockedByClosed } = state.activeMarket;
-      if (blockedByClosed || !drawnCardIds.includes(intent.cardId)) return state;
+      const { category, drawnCardIds } = state.activeMarket;
+      if (!drawnCardIds.includes(intent.cardId)) return state;
 
       const card = WORD_CARD_MAP[intent.cardId];
       if (!card) return state;
@@ -472,7 +463,6 @@ export function reduceWordMarket(
       const price = getEffectiveCardPrice(card.price, me.buffs);
       if (me.coins < price) return state;
 
-      const usedSpecialDiscount = me.buffs.specialDiscount && card.price <= 2;
       const unselected = drawnCardIds.filter((id) => id !== intent.cardId);
 
       let next = updatePlayer(state, actorId, (p) => ({
@@ -481,9 +471,7 @@ export function reduceWordMarket(
         wordCardIds: [...p.wordCardIds, card.id],
         buffs: {
           ...p.buffs,
-          specialDiscount: usedSpecialDiscount ? false : p.buffs.specialDiscount,
-          freeShopping: usedSpecialDiscount ? p.buffs.freeShopping : false,
-          priceIncrease: usedSpecialDiscount ? p.buffs.priceIncrease : false,
+          freeShopping: false,
         },
       }));
 
@@ -510,33 +498,23 @@ export function reduceWordMarket(
     case "SKIP_MARKET": {
       if (state.phase !== "resolve_market" || !state.activeMarket) return state;
       if (intent.endTurn && state.pendingTrade) return state;
-      const { category, drawnCardIds, blockedByClosed } = state.activeMarket;
+      const { category, drawnCardIds } = state.activeMarket;
       const me = state.players[actorId];
 
-      let next = state;
-      if (blockedByClosed) {
-        next = updatePlayer(next, actorId, (p) => ({
-          ...p,
-          buffs: { ...p.buffs, marketClosed: false },
-        }));
-      }
-
-      next = {
-        ...next,
+      const next: AuthoritativeGameState = {
+        ...state,
         phase: "turn_manage",
         activeMarket: null,
         decks: {
-          ...next.decks,
+          ...state.decks,
           words: {
-            ...next.decks.words,
-            [category]: [...next.decks.words[category], ...drawnCardIds],
+            ...state.decks.words,
+            [category]: [...state.decks.words[category], ...drawnCardIds],
           },
         },
         log: appendLog(
-          next,
-          blockedByClosed
-            ? `🚪 ${me.name}'s shop was closed this turn.`
-            : `${me.name} skipped buying at ${CATEGORY_META[category].name}.`,
+          state,
+          `${me.name} skipped buying at ${CATEGORY_META[category].name}.`,
         ),
       };
 
@@ -585,7 +563,6 @@ export function reduceWordMarket(
             submittedAnswer: intent.answer.trim(),
             isCorrect,
             coinsAwarded: 0,
-            doubled: false,
           },
           log: appendLog(
             next,
@@ -609,18 +586,11 @@ export function reduceWordMarket(
       const isCorrect = normalizedAnswer === expected;
 
       const me = state.players[actorId];
-      const doubled = isCorrect && me.buffs.doubleReward;
-      const coinsAwarded = isCorrect
-        ? card.coinReward * (doubled ? 2 : 1)
-        : 0;
+      const coinsAwarded = isCorrect ? card.coinReward : 0;
 
       let next = updatePlayer(state, actorId, (p) => ({
         ...p,
         coins: p.coins + coinsAwarded,
-        buffs: {
-          ...p.buffs,
-          doubleReward: doubled ? false : p.buffs.doubleReward,
-        },
       }));
 
       return {
@@ -631,12 +601,11 @@ export function reduceWordMarket(
           submittedAnswer: intent.answer.trim(),
           isCorrect,
           coinsAwarded,
-          doubled,
         },
         log: appendLog(
           next,
           isCorrect
-            ? `✅ ${me.name} solved the Challenge and earned +${coinsAwarded} coin${coinsAwarded === 1 ? "" : "s"}${doubled ? " (x2!)" : ""}!`
+            ? `✅ ${me.name} solved the Challenge and earned +${coinsAwarded} coin${coinsAwarded === 1 ? "" : "s"}!`
             : `❌ ${me.name} missed the Challenge.`,
         ),
       };
@@ -722,18 +691,6 @@ function resolveSpace(
 
   if (space.type === "market" && space.category) {
     const category: MarketCategory = space.category;
-    if (me.buffs.marketClosed) {
-      return {
-        ...state,
-        phase: "resolve_market",
-        activeMarket: {
-          category,
-          drawnCardIds: [],
-          blockedByClosed: true,
-        },
-      };
-    }
-
     const { drawn, nextDeck } = drawFromDeck(
       state.decks.words[category],
       WORD_CARD_IDS_BY_CATEGORY[category],
@@ -754,7 +711,6 @@ function resolveSpace(
       activeMarket: {
         category,
         drawnCardIds: drawn,
-        blockedByClosed: false,
       },
     };
   }
@@ -780,7 +736,6 @@ function resolveSpace(
         submittedAnswer: null,
         isCorrect: null,
         coinsAwarded: 0,
-        doubled: false,
       },
     };
   }
@@ -839,12 +794,6 @@ function applyEventCard(
       coinDelta = 3;
       next = updatePlayer(next, actorId, (p) => ({ ...p, coins: p.coins + 3 }));
       break;
-    case "free_shopping":
-      next = updatePlayer(next, actorId, (p) => ({
-        ...p,
-        buffs: { ...p.buffs, freeShopping: true },
-      }));
-      break;
     case "lost_wallet": {
       const lost = Math.min(2, me.coins);
       coinDelta = -lost;
@@ -854,12 +803,6 @@ function applyEventCard(
       }));
       break;
     }
-    case "double_reward":
-      next = updatePlayer(next, actorId, (p) => ({
-        ...p,
-        buffs: { ...p.buffs, doubleReward: true },
-      }));
-      break;
     case "market_festival": {
       const sets = getTotalCompletedSets(me.wordCardIds);
       coinDelta = sets;
@@ -877,12 +820,6 @@ function applyEventCard(
       coinDelta = 2;
       next = updatePlayer(next, actorId, (p) => ({ ...p, coins: p.coins + 2 }));
       break;
-    case "price_increase":
-      next = updatePlayer(next, actorId, (p) => ({
-        ...p,
-        buffs: { ...p.buffs, priceIncrease: true },
-      }));
-      break;
     case "gift_exchange":
       if (
         me.wordCardIds.some(isTradeableWordCard) &&
@@ -898,18 +835,6 @@ function applyEventCard(
         description =
           "Not enough cards to swap yet — enjoy +1 friendly bonus coin instead!";
       }
-      break;
-    case "special_discount":
-      next = updatePlayer(next, actorId, (p) => ({
-        ...p,
-        buffs: { ...p.buffs, specialDiscount: true },
-      }));
-      break;
-    case "market_closed":
-      next = updatePlayer(next, actorId, (p) => ({
-        ...p,
-        buffs: { ...p.buffs, marketClosed: true },
-      }));
       break;
     case "find_treasure":
       coinDelta = 5;
@@ -1010,7 +935,6 @@ function applyLuckyBoxCard(
           submittedAnswer: null,
           isCorrect: null,
           coinsAwarded: 0,
-          doubled: false,
         },
         log: appendLog(state, `🎁 Lucky Box: ${card.title} (${me.name}).`),
       };

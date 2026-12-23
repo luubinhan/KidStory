@@ -35,7 +35,6 @@ const duringLuckySpell = {
     submittedAnswer: null,
     isCorrect: null,
     coinsAwarded: 0,
-    doubled: false,
   },
 };
 assert.equal(

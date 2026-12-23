@@ -36,36 +36,9 @@ assert.equal(
 );
 
 // 2. Effective price buffs
-assert.equal(
-  getEffectiveCardPrice(2, {
-    freeShopping: true,
-    doubleReward: false,
-    priceIncrease: false,
-    specialDiscount: false,
-    marketClosed: false,
-  }),
-  1,
-);
-assert.equal(
-  getEffectiveCardPrice(2, {
-    freeShopping: false,
-    doubleReward: false,
-    priceIncrease: false,
-    specialDiscount: true,
-    marketClosed: false,
-  }),
-  0,
-);
-assert.equal(
-  getEffectiveCardPrice(3, {
-    freeShopping: false,
-    doubleReward: false,
-    priceIncrease: true,
-    specialDiscount: true,
-    marketClosed: false,
-  }),
-  4,
-);
+assert.equal(getEffectiveCardPrice(2, { freeShopping: true }), 1);
+assert.equal(getEffectiveCardPrice(1, { freeShopping: true }), 0);
+assert.equal(getEffectiveCardPrice(2, { freeShopping: false }), 2);
 
 // 3. Out-of-turn intent is ignored
 const nonActive = initial.currentTurn === "host" ? "guest" : "host";
@@ -115,7 +88,7 @@ const wrapped = reduceWordMarket(
 assert.equal(wrapped.players.host.position, 2);
 assert.equal(wrapped.players.host.coins, 12);
 
-// 6. Challenge with doubleReward buff
+// 6. Challenge awards coins on correct answer
 const beforeChallenge = {
   ...initial,
   currentTurn: "host" as const,
@@ -125,7 +98,6 @@ const beforeChallenge = {
     host: {
       ...initial.players.host,
       coins: 10,
-      buffs: { ...initial.players.host.buffs, doubleReward: true },
     },
   },
   activeChallenge: {
@@ -134,7 +106,6 @@ const beforeChallenge = {
     submittedAnswer: null,
     isCorrect: null,
     coinsAwarded: 0,
-    doubled: false,
   },
 };
 const afterChallenge = reduceWordMarket(beforeChallenge, "host", {
@@ -142,9 +113,8 @@ const afterChallenge = reduceWordMarket(beforeChallenge, "host", {
   answer: "orange",
 });
 assert.equal(afterChallenge.activeChallenge?.isCorrect, true);
-assert.equal(afterChallenge.activeChallenge?.coinsAwarded, 2);
-assert.equal(afterChallenge.players.host.coins, 12);
-assert.equal(afterChallenge.players.host.buffs.doubleReward, false);
+assert.equal(afterChallenge.activeChallenge?.coinsAwarded, 1);
+assert.equal(afterChallenge.players.host.coins, 11);
 
 // 7. Trade proposal & acceptance swaps cards and coins atomically
 const tradeReady = {
@@ -243,7 +213,6 @@ const almostWon = {
   activeMarket: {
     category: "people" as const,
     drawnCardIds: ["people-brother", "people-sister", "people-cousin"],
-    blockedByClosed: false,
   },
 };
 const won = reduceWordMarket(almostWon, "host", {
@@ -306,7 +275,6 @@ const beforeLuckySpell = {
       coins: 5,
       missionIds: ["mission-02", "mission-12"], // store-hat, store-t-shirt, store-shorts + school-notebook, school-ruler, school-bag
       wordCardIds: ["store-hat"],
-      buffs: { ...initial.players.host.buffs, doubleReward: true },
     },
   },
 };
@@ -330,7 +298,7 @@ assert.ok(
   allowedMissionWords.has(landedOnLuckySpell.activeChallenge!.rewardWordCardId!),
 );
 
-// Correct spelling (without hyphen) awards the card with 0 coins spent and preserves doubleReward
+// Correct spelling (without hyphen) awards the card with 0 coins spent
 const afterLuckySpellRight = reduceWordMarket(landedOnLuckySpell, "host", {
   type: "SUBMIT_CHALLENGE",
   answer: "tshirt",
@@ -338,7 +306,6 @@ const afterLuckySpellRight = reduceWordMarket(landedOnLuckySpell, "host", {
 assert.equal(afterLuckySpellRight.activeChallenge?.isCorrect, true);
 assert.equal(afterLuckySpellRight.players.host.coins, 5);
 assert.ok(afterLuckySpellRight.players.host.wordCardIds.includes("store-t-shirt"));
-assert.equal(afterLuckySpellRight.players.host.buffs.doubleReward, true);
 
 const afterLuckySpellConfirm = reduceWordMarket(afterLuckySpellRight, "host", {
   type: "CONFIRM_MODAL",
@@ -385,7 +352,6 @@ const luckySpellWinSetup = {
     submittedAnswer: null,
     isCorrect: null,
     coinsAwarded: 0,
-    doubled: false,
   },
 };
 const luckySpellWon = reduceWordMarket(luckySpellWinSetup, "host", {

@@ -78,8 +78,8 @@ Guard order in `reduceWordMarket`:
 | Intent | Allowed phase | Extra guards | Effect |
 |--------|---------------|--------------|--------|
 | `ROLL_DICE` | `turn_roll` | no `pendingTrade` | Roll 1d6, move `(pos + roll) % 28`, +2 coins if `pos + roll >= 28`, log, then `resolveSpace` |
-| `BUY_WORD_CARD` | `resolve_market` | card in `drawnCardIds`, not `blockedByClosed`, enough coins at effective price | Pay, add card, consume buffs, return unselected cards to bottom of category deck, check race win → `turn_manage` |
-| `SKIP_MARKET` | `resolve_market` | if `endTurn`, no `pendingTrade` | Return all drawn cards to deck bottom; if `blockedByClosed`, clear `marketClosed` buff → `turn_manage` (or if `endTurn: true`, switch `currentTurn`, `turnNumber + 1`, `phase = turn_roll`) |
+| `BUY_WORD_CARD` | `resolve_market` | card in `drawnCardIds`, enough coins at effective price | Pay, add card, consume `freeShopping` buff, return unselected cards to bottom of category deck, check race win → `turn_manage` |
+| `SKIP_MARKET` | `resolve_market` | if `endTurn`, no `pendingTrade` | Return all drawn cards to deck bottom → `turn_manage` (or if `endTurn: true`, switch `currentTurn`, `turnNumber + 1`, `phase = turn_roll`) |
 | `SUBMIT_CHALLENGE` | `resolve_challenge` | not yet `answered` | Grade answer, award coins, mark `answered` (phase unchanged) |
 | `CONFIRM_MODAL` | `resolve_challenge` (answered) or `resolve_card` | — | Clear active modal → `turn_manage` |
 | `CLAIM_MISSION` | `turn_roll` / `turn_manage` | mission owned, not completed, `isMissionSatisfied` | `+coinReward` now; `bonusPoints` counted at scoring |
@@ -94,7 +94,7 @@ Guard order in `reduceWordMarket`:
 |-------|-------|--------|
 | `start` | `resolve_card` | Reveal only (`coinDelta: 2` is display; coins already added in `ROLL_DICE`) |
 | `bonus` | `resolve_card` | +2 coins |
-| `market` | `resolve_market` | If `buffs.marketClosed`: `drawnCardIds: []`, `blockedByClosed: true`. Else draw 3 from that category deck |
+| `market` | `resolve_market` | Draw 3 from that category deck |
 | `challenge` | `resolve_challenge` | Draw 1 challenge card |
 | `event` | `resolve_card` | Draw 1 event → `applyEventCard` |
 | `lucky_box` | `resolve_card` or `resolve_challenge` | Draw 1 lucky box → `applyLuckyBoxCard` (`spell_mission_word` enters `resolve_challenge` with `rewardWordCardId`) |
@@ -109,19 +109,15 @@ Guard order in `reduceWordMarket`:
 
 | Buff | Set by | Consumed |
 |------|--------|----------|
-| `freeShopping` | event `free_shopping`, lucky `free_coupon` | On any successful buy (unless the buy used `specialDiscount`) |
-| `priceIncrease` | event `price_increase` | Same as `freeShopping` |
-| `specialDiscount` | event `special_discount` | On buying a card with base price ≤ 2 (that card is free; other buffs preserved) |
-| `doubleReward` | event `double_reward` | Only on a **correct** challenge answer (doubles reward) |
-| `marketClosed` | event `market_closed` | On `SKIP_MARKET` at the next blocked market (buy is rejected while blocked) |
+| `freeShopping` | lucky `free_coupon` | On any successful buy |
 
-`getEffectiveCardPrice(basePrice, buffs)`: if `specialDiscount && basePrice <= 2` → 0; else `basePrice - freeShopping + priceIncrease`, floored at 0.
+`getEffectiveCardPrice(basePrice, buffs)`: `basePrice - freeShopping`, floored at 0.
 
 ## Challenges
 
 - Answer normalization: `trim().toUpperCase()` on both sides.
 - `spell_it` compares against `card.word`; other types compare against `card.correctAnswer`.
-- Reward: `card.coinReward`, ×2 if `doubleReward`. Wrong answer: 0 coins, buff kept.
+- Reward: `card.coinReward`. Wrong answer: 0 coins.
 
 ## Event cards — `applyEventCard`
 
@@ -133,7 +129,6 @@ Guard order in `reduceWordMarket`:
 | `lost_wallet` | −2 (floored at 0; `coinDelta` shows actual loss) |
 | `market_festival` | + number of completed sets |
 | `kind_neighbor` | Take 1 coin from opponent if they have any |
-| `free_shopping` / `price_increase` / `special_discount` / `double_reward` / `market_closed` | Set the matching buff |
 | `gift_exchange` | If both players hold a tradeable card → `activeCardReveal.triggersGiftExchange = true` (UI then opens trade modal with `isGiftExchange`). Else +1 coin |
 
 ## Lucky box — `applyLuckyBoxCard`
