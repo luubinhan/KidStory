@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import coinImg from "@/src/assets/coin.webp";
 import goldSoundUrl from "@/src/assets/sound/gold.mp3";
+import wowSoundUrl from "@/src/assets/sound/wow.mp3";
 import { prefetchAudioUrls, resolveAudioSrc } from "@/src/lib/audioUrlCache";
 import { cn } from "@/src/lib/utils";
 import type { PlayerView } from "../types";
@@ -19,14 +20,20 @@ export function WordMarketCardEventModal({
   const reveal = view.activeCardReveal;
 
   useEffect(() => {
-    if (reveal?.kind !== "lucky_box") return;
+    const soundUrl =
+      reveal?.kind === "lucky_box"
+        ? goldSoundUrl
+        : reveal?.kind === "event"
+          ? wowSoundUrl
+          : null;
+    if (!soundUrl) return;
     if (typeof window === "undefined") return;
 
-    prefetchAudioUrls([goldSoundUrl]);
+    prefetchAudioUrls([soundUrl]);
     let cancelled = false;
     void (async () => {
       try {
-        const src = await resolveAudioSrc(goldSoundUrl);
+        const src = await resolveAudioSrc(soundUrl);
         if (cancelled) return;
         const audio = new Audio(src);
         await audio.play();
