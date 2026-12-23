@@ -3,7 +3,7 @@ import type { MissionCard } from "../types";
 export const MISSION_CARDS = [
   {
     id: "mission-01",
-    title: "Đĩa Tráng Miệng Ngọt Ngào",
+    title: "Đĩa Tráng Miệng",
     customerEmoji: "👩‍🍳",
     story: "Đầu bếp Anna cần 3 loại trái cây ngọt lịm ở Nhà Hàng để trang trí món tráng miệng!",
     requiredWordIds: ["restaurant-cherry", "restaurant-orange", "restaurant-banana"],
@@ -73,7 +73,7 @@ export const MISSION_CARDS = [
   },
   {
     id: "mission-08",
-    title: "Ngày Hội Họ Hàng",
+    title: "Ngày Tết",
     customerEmoji: "🎉",
     story: "Cuối tuần nhà mình có tiệc sum họp, cùng đón ông bà và anh em họ đến chơi nhé!",
     requiredWordIds: ["people-grandfather", "people-grandmother", "people-cousin"],
@@ -83,7 +83,7 @@ export const MISSION_CARDS = [
   },
   {
     id: "mission-09",
-    title: "Chuyến Dã Ngoại Ngọt Lành",
+    title: "Chuyến Dã Ngoại",
     customerEmoji: "🧺",
     story: "Mang theo trái cây tươi từ Nhà Hàng và đĩa sạch từ Cửa Hàng cho buổi dã ngoại!",
     requiredWordIds: ["restaurant-cherry", "restaurant-pineapple", "store-plates"],
