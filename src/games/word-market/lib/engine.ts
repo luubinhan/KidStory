@@ -995,9 +995,7 @@ function applyLuckyBoxCard(
   rng: () => number,
 ): AuthoritativeGameState {
   const card = LUCKY_BOX_CARD_MAP[luckyId];
-  const oppId = otherPlayer(actorId);
   const me = state.players[actorId];
-  const opp = state.players[oppId];
 
   if (card.effect === "spell_mission_word") {
     const rewardWordCardId = pickMissionWordForSpell(me, rng);
@@ -1062,13 +1060,6 @@ function applyLuckyBoxCard(
       }));
       break;
     }
-    case "steal_1":
-      coinDelta = 1;
-      if (opp.coins > 0) {
-        next = updatePlayer(next, oppId, (p) => ({ ...p, coins: p.coins - 1 }));
-      }
-      next = updatePlayer(next, actorId, (p) => ({ ...p, coins: p.coins + 1 }));
-      break;
   }
 
   return {

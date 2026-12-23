@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { RotateCcw, Volume2 } from "lucide-react";
 import coinImg from "@/src/assets/coin.webp";
-import correctSoundUrl from "@/src/assets/sound/correct.mp3";
+import goldSoundUrl from "@/src/assets/sound/gold.mp3";
 import { prefetchAudioUrls, resolveAudioSrc } from "@/src/lib/audioUrlCache";
 import { cn } from "@/src/lib/utils";
 import { CHALLENGE_CARD_MAP } from "../data/challengeCards";
@@ -61,7 +61,7 @@ export function WordMarketChallengeModal({
   const [pickedIndices, setPickedIndices] = useState<number[]>([]);
 
   useEffect(() => {
-    prefetchAudioUrls([correctSoundUrl]);
+    prefetchAudioUrls([goldSoundUrl]);
   }, []);
 
   useEffect(() => {
@@ -75,7 +75,7 @@ export function WordMarketChallengeModal({
     let cancelled = false;
     void (async () => {
       try {
-        const src = await resolveAudioSrc(correctSoundUrl);
+        const src = await resolveAudioSrc(goldSoundUrl);
         if (cancelled) return;
         const audio = new Audio(src);
         await audio.play();

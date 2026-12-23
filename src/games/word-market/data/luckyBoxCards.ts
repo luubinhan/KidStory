@@ -45,13 +45,6 @@ export const LUCKY_BOX_CARDS = [
     emoji: "🐒",
     description: "Con khỉ nghịch ngợm đã lấy mất 1 đồng của bạn!",
   },
-  {
-    id: "lucky-07",
-    effect: "steal_1",
-    title: "Friendly Bonus",
-    emoji: "🎁",
-    description: "Đối thủ tặng bạn 1 đồng.",
-  },
 ] as const satisfies readonly LuckyBoxCard[];
 
 export const LUCKY_BOX_CARD_MAP: Record<string, LuckyBoxCard> = Object.fromEntries(

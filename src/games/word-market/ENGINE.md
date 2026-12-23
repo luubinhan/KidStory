@@ -143,7 +143,6 @@ Guard order in `reduceWordMarket`:
 | `coins_1`, `coins_2` | +1, +2 |
 | `spell_mission_word` | Enters `resolve_challenge` with a word from actor's `missionIds` (prefers unowned words from uncompleted missions); correct spelling awards that word card for 0 coins (and checks collection race win) |
 | `lose_1` | −1 (floored at 0) |
-| `steal_1` | Opponent −1 if they have any; actor **always** +1 |
 | `free_coupon` | `freeShopping` buff |
 
 ## Trading
