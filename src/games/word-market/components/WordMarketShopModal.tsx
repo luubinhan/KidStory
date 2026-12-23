@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { ArrowRight, Volume2 } from "lucide-react";
 import coinImg from "@/src/assets/coin.webp";
+import goldSoundUrl from "@/src/assets/sound/gold.mp3";
+import { prefetchAudioUrls, resolveAudioSrc } from "@/src/lib/audioUrlCache";
 import { cn } from "@/src/lib/utils";
 import { CATEGORY_META } from "../data/boardSpaces";
 import { WORD_CARD_MAP } from "../data/wordCards";
@@ -27,6 +29,10 @@ export function WordMarketShopModal({
   const isOpen = Boolean(offer);
 
   useEffect(() => {
+    prefetchAudioUrls([goldSoundUrl]);
+  }, []);
+
+  useEffect(() => {
     if (!isOpen) return;
     const prevBodyOverflow = document.body.style.overflow;
     const prevHtmlOverflow = document.documentElement.style.overflow;
@@ -44,6 +50,22 @@ export function WordMarketShopModal({
   const meta = CATEGORY_META[offer.category];
   const isPeopleCategory = offer.category === "people";
   const actionVerb = isPeopleCategory ? "Call" : "Buy";
+
+  const handleBuyCard = (cardId: string, canAfford: boolean) => {
+    if (!canAfford) return;
+    if (typeof window !== "undefined") {
+      void (async () => {
+        try {
+          const src = await resolveAudioSrc(goldSoundUrl);
+          const audio = new Audio(src);
+          await audio.play();
+        } catch {
+          // ignore blocked or failed audio playback
+        }
+      })();
+    }
+    onBuyCard(cardId);
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
@@ -119,7 +141,7 @@ export function WordMarketShopModal({
                       <button
                         type="button"
                         disabled={!canAfford}
-                        onClick={() => onBuyCard(card.id)}
+                        onClick={() => handleBuyCard(card.id, canAfford)}
                         className={cn(
                           "mt-3 cursor-pointer inline-flex w-full items-center justify-center gap-1 rounded-xl px-3 py-2 text-l font-extrabold shadow-xs transition",
                           canAfford

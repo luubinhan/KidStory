@@ -50,7 +50,7 @@ export function WordMarketTradeModal({
 
           <div className="space-y-3 rounded-2xl bg-slate-50 p-4 text-sm">
             <div>
-              <p className="text-xs font-bold uppercase text-emerald-700">
+              <p className="text-l font-bold uppercase text-emerald-700">
                 You Receive:
               </p>
               <div className="mt-1 flex flex-wrap gap-1.5">
@@ -59,7 +59,7 @@ export function WordMarketTradeModal({
                   return (
                     <span
                       key={id}
-                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-900"
+                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-100 px-2 py-1 text-l font-bold text-emerald-900"
                     >
                       {card && <WordCardVisual card={card} imgClassName="h-4 w-4" />}
                       <span>{card?.word ?? id}</span>
@@ -67,20 +67,20 @@ export function WordMarketTradeModal({
                   );
                 })}
                 {pending.offeredCoins > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2 py-1 text-l font-bold text-amber-900">
                     +{pending.offeredCoins}
                     <img src={coinImg} alt="coin" className="h-3.5 w-3.5 object-contain" />
                   </span>
                 )}
                 {pending.offeredCardIds.length === 0 &&
                   pending.offeredCoins === 0 && (
-                    <span className="text-xs text-slate-400">Nothing</span>
+                    <span className="text-l text-slate-400">Nothing</span>
                   )}
               </div>
             </div>
 
             <div>
-              <p className="text-xs font-bold uppercase text-rose-700">
+              <p className="text-l font-bold uppercase text-rose-700">
                 You Give:
               </p>
               <div className="mt-1 flex flex-wrap gap-1.5">
@@ -89,7 +89,7 @@ export function WordMarketTradeModal({
                   return (
                     <span
                       key={id}
-                      className="inline-flex items-center gap-1 rounded-lg bg-rose-100 px-2 py-1 text-xs font-bold text-rose-900"
+                      className="inline-flex items-center gap-1 rounded-lg bg-rose-100 px-2 py-1 text-l font-bold text-rose-900"
                     >
                       {card && <WordCardVisual card={card} imgClassName="h-4 w-4" />}
                       <span>{card?.word ?? id}</span>
@@ -97,14 +97,14 @@ export function WordMarketTradeModal({
                   );
                 })}
                 {pending.requestedCoins > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2 py-1 text-xs font-bold text-amber-900">
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-amber-100 px-2 py-1 text-l font-bold text-amber-900">
                     {pending.requestedCoins}
                     <img src={coinImg} alt="coin" className="h-3.5 w-3.5 object-contain" />
                   </span>
                 )}
                 {pending.requestedCardIds.length === 0 &&
                   pending.requestedCoins === 0 && (
-                    <span className="text-xs text-slate-400">Nothing</span>
+                    <span className="text-l text-slate-400">Nothing</span>
                   )}
               </div>
             </div>
@@ -140,7 +140,7 @@ export function WordMarketTradeModal({
           <h3 className="mt-2 text-lg font-black text-slate-800">
             Trade Offer Sent!
           </h3>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-l text-slate-500">
             Waiting for {view.opponent.name} to accept or decline...
           </p>
         </div>
@@ -200,12 +200,12 @@ export function WordMarketTradeModal({
         <div className="grid gap-4 sm:grid-cols-2">
           {/* Your Offer */}
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
-            <p className="text-xs font-extrabold uppercase text-slate-600">
+            <p className="text-l font-extrabold uppercase text-slate-600">
               You Offer
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {myTradeableCardIds.length === 0 ? (
-                <span className="text-xs text-slate-400">No Word Cards</span>
+                <span className="text-l text-slate-400">No Word Cards</span>
               ) : (
                 myTradeableCardIds.map((id, idx) => {
                   const card = WORD_CARD_MAP[id];
@@ -220,7 +220,7 @@ export function WordMarketTradeModal({
                         )
                       }
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-bold transition",
+                        "inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-l font-bold transition",
                         selected
                           ? "border-sky-500 bg-sky-500 text-white"
                           : "border-slate-200 bg-white text-slate-700",
@@ -235,7 +235,7 @@ export function WordMarketTradeModal({
             </div>
 
             {!isGiftExchange && (
-              <div className="mt-3 flex items-center justify-between text-xs font-bold text-slate-600">
+              <div className="mt-3 flex items-center justify-between text-l font-bold text-slate-600">
                 <span>Coins (max {view.me.coins}):</span>
                 <input
                   type="number"
@@ -258,12 +258,12 @@ export function WordMarketTradeModal({
 
           {/* You Request */}
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
-            <p className="text-xs font-extrabold uppercase text-slate-600">
+            <p className="text-l font-extrabold uppercase text-slate-600">
               You Request from {view.opponent.name}
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {opponentTradeableCardIds.length === 0 ? (
-                <span className="text-xs text-slate-400">No Word Cards</span>
+                <span className="text-l text-slate-400">No Word Cards</span>
               ) : (
                 opponentTradeableCardIds.map((id, idx) => {
                   const card = WORD_CARD_MAP[id];
@@ -278,7 +278,7 @@ export function WordMarketTradeModal({
                         )
                       }
                       className={cn(
-                        "inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-xs font-bold transition",
+                        "inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-l font-bold transition",
                         selected
                           ? "border-emerald-500 bg-emerald-500 text-white"
                           : "border-slate-200 bg-white text-slate-700",
@@ -293,7 +293,7 @@ export function WordMarketTradeModal({
             </div>
 
             {!isGiftExchange && (
-              <div className="mt-3 flex items-center justify-between text-xs font-bold text-slate-600">
+              <div className="mt-3 flex items-center justify-between text-l font-bold text-slate-600">
                 <span>Coins (max {view.opponent.coins}):</span>
                 <input
                   type="number"
@@ -319,7 +319,7 @@ export function WordMarketTradeModal({
           <button
             type="button"
             onClick={onCloseComposer}
-            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50"
+            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-l font-bold text-slate-600 hover:bg-slate-50"
           >
             Cancel
           </button>
@@ -328,7 +328,7 @@ export function WordMarketTradeModal({
             disabled={!canSubmit}
             onClick={handleSend}
             className={cn(
-              "rounded-xl px-5 py-2 text-xs font-extrabold text-white shadow-sm",
+              "rounded-xl px-5 py-2 text-l font-extrabold text-white shadow-sm",
               canSubmit
                 ? "bg-sky-500 hover:bg-sky-600"
                 : "cursor-not-allowed bg-slate-300",
