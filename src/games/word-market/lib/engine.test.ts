@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { BOARD_SIZE } from "../data/boardSpaces";
+import { MISSION_CARD_MAP } from "../data/missionCards";
+import { WORD_CARD_MAP } from "../data/wordCards";
 import { createInitialGameState, getEffectiveCardPrice, reduceWordMarket } from "./engine";
 
 function fixedRng(values: number[]): () => number {
@@ -286,5 +288,112 @@ assert.equal(
   skippedAndEnded.decks.words.place.length,
   landedOnPlace.decks.words.place.length + 3,
 );
+
+// 11. Lucky Box spell_mission_word picks a word from player's missionIds and awards it for free on correct spelling
+const beforeLuckySpell = {
+  ...initial,
+  currentTurn: "host" as const,
+  phase: "turn_roll" as const,
+  decks: {
+    ...initial.decks,
+    luckyBoxes: ["lucky-03", "lucky-04"],
+  },
+  players: {
+    ...initial.players,
+    host: {
+      ...initial.players.host,
+      position: 6,
+      coins: 5,
+      missionIds: ["mission-02", "mission-12"], // store-hat, store-t-shirt, store-shorts + school-notebook, school-ruler, school-bag
+      wordCardIds: ["store-hat"],
+      buffs: { ...initial.players.host.buffs, doubleReward: true },
+    },
+  },
+};
+const landedOnLuckySpell = reduceWordMarket(
+  beforeLuckySpell,
+  "host",
+  { type: "ROLL_DICE" },
+  fixedRng([0.0, 0.0]), // roll = 1 -> index 7 (Lucky Box), pick index 0 from unowned mission words ("store-t-shirt")
+);
+assert.equal(landedOnLuckySpell.players.host.position, 7);
+assert.equal(landedOnLuckySpell.phase, "resolve_challenge");
+assert.equal(landedOnLuckySpell.activeChallenge?.cardId, "lucky-03");
+assert.equal(landedOnLuckySpell.activeChallenge?.rewardWordCardId, "store-t-shirt");
+
+const allowedMissionWords = new Set(
+  beforeLuckySpell.players.host.missionIds.flatMap(
+    (id) => MISSION_CARD_MAP[id].requiredWordIds,
+  ),
+);
+assert.ok(
+  allowedMissionWords.has(landedOnLuckySpell.activeChallenge!.rewardWordCardId!),
+);
+
+// Correct spelling (without hyphen) awards the card with 0 coins spent and preserves doubleReward
+const afterLuckySpellRight = reduceWordMarket(landedOnLuckySpell, "host", {
+  type: "SUBMIT_CHALLENGE",
+  answer: "tshirt",
+});
+assert.equal(afterLuckySpellRight.activeChallenge?.isCorrect, true);
+assert.equal(afterLuckySpellRight.players.host.coins, 5);
+assert.ok(afterLuckySpellRight.players.host.wordCardIds.includes("store-t-shirt"));
+assert.equal(afterLuckySpellRight.players.host.buffs.doubleReward, true);
+
+const afterLuckySpellConfirm = reduceWordMarket(afterLuckySpellRight, "host", {
+  type: "CONFIRM_MODAL",
+});
+assert.equal(afterLuckySpellConfirm.phase, "turn_manage");
+assert.equal(afterLuckySpellConfirm.activeChallenge, null);
+
+// Wrong spelling does not award the word card or deduct coins
+const afterLuckySpellWrong = reduceWordMarket(landedOnLuckySpell, "host", {
+  type: "SUBMIT_CHALLENGE",
+  answer: "wrongword",
+});
+assert.equal(afterLuckySpellWrong.activeChallenge?.isCorrect, false);
+assert.equal(afterLuckySpellWrong.players.host.coins, 5);
+assert.equal(
+  afterLuckySpellWrong.players.host.wordCardIds.includes("store-t-shirt"),
+  false,
+);
+
+// Winning collection race via Lucky Box spell_mission_word
+const luckySpellWinSetup = {
+  ...beforeLuckySpell,
+  phase: "resolve_challenge" as const,
+  players: {
+    ...beforeLuckySpell.players,
+    host: {
+      ...beforeLuckySpell.players.host,
+      wordCardIds: [
+        "restaurant-cherry",
+        "restaurant-banana",
+        "restaurant-orange",
+        "store-hat",
+        "store-shorts",
+        "people-father",
+        "people-mother",
+        "people-brother",
+      ],
+    },
+  },
+  activeChallenge: {
+    cardId: "lucky-04",
+    rewardWordCardId: "store-t-shirt",
+    answered: false,
+    submittedAnswer: null,
+    isCorrect: null,
+    coinsAwarded: 0,
+    doubled: false,
+  },
+};
+const luckySpellWon = reduceWordMarket(luckySpellWinSetup, "host", {
+  type: "SUBMIT_CHALLENGE",
+  answer: WORD_CARD_MAP["store-t-shirt"].word,
+});
+assert.equal(luckySpellWon.phase, "ended");
+assert.equal(luckySpellWon.result?.reason, "collection_race");
+assert.equal(luckySpellWon.result?.winnerId, "host");
 
 console.log("engine.test.ts PASSED");

@@ -41,7 +41,19 @@ export function sanitizeView(
     activeMarket: state.activeMarket
       ? { ...state.activeMarket, drawnCardIds: [...state.activeMarket.drawnCardIds] }
       : null,
-    activeChallenge: state.activeChallenge ? { ...state.activeChallenge } : null,
+    activeChallenge: state.activeChallenge
+      ? (() => {
+          const hideRewardWord =
+            Boolean(state.activeChallenge.rewardWordCardId) &&
+            viewerId !== state.currentTurn &&
+            !(state.activeChallenge.answered && state.activeChallenge.isCorrect);
+          if (hideRewardWord) {
+            const { rewardWordCardId: _hidden, ...rest } = state.activeChallenge;
+            return rest;
+          }
+          return { ...state.activeChallenge };
+        })()
+      : null,
     activeCardReveal: state.activeCardReveal ? { ...state.activeCardReveal } : null,
     pendingTrade: state.pendingTrade
       ? {

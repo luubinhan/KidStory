@@ -561,6 +561,43 @@ export function reduceWordMarket(
         return state;
       }
 
+      if (state.activeChallenge.rewardWordCardId) {
+        const wordCard = WORD_CARD_MAP[state.activeChallenge.rewardWordCardId];
+        if (!wordCard) return state;
+
+        const isCorrect =
+          normalizeSpelling(intent.answer) === normalizeSpelling(wordCard.word);
+        const me = state.players[actorId];
+
+        let next = state;
+        if (isCorrect) {
+          next = updatePlayer(next, actorId, (p) => ({
+            ...p,
+            wordCardIds: [...p.wordCardIds, wordCard.id],
+          }));
+        }
+
+        next = {
+          ...next,
+          activeChallenge: {
+            ...state.activeChallenge,
+            answered: true,
+            submittedAnswer: intent.answer.trim(),
+            isCorrect,
+            coinsAwarded: 0,
+            doubled: false,
+          },
+          log: appendLog(
+            next,
+            isCorrect
+              ? `🎁 ${me.name} spelled ${wordCard.word} and received ${wordCard.emoji} ${wordCard.word} for free!`
+              : `❌ ${me.name} missed the Lucky Box spelling challenge.`,
+          ),
+        };
+
+        return isCorrect ? checkCollectionRaceWin(next, actorId) : next;
+      }
+
       const card = CHALLENGE_CARD_MAP[state.activeChallenge.cardId];
       if (!card) return state;
 
@@ -776,7 +813,7 @@ function resolveSpace(
       ...state,
       decks: { ...state.decks, luckyBoxes: nextDeck },
     };
-    return applyLuckyBoxCard(withDeck, actorId, cardId);
+    return applyLuckyBoxCard(withDeck, actorId, cardId, rng);
   }
 
   return { ...state, phase: "turn_manage" };
@@ -912,15 +949,91 @@ function applyEventCard(
   };
 }
 
+function normalizeSpelling(text: string): string {
+  return text.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+}
+
+function pickMissionWordForSpell(
+  player: PlayerState,
+  rng: () => number,
+): string | null {
+  const owned = new Set(player.wordCardIds);
+  const completed = new Set(player.completedMissionIds);
+
+  const collectWords = (
+    missionIds: readonly string[],
+    onlyUnowned: boolean,
+  ): string[] => {
+    const words = new Set<string>();
+    for (const missionId of missionIds) {
+      const mission = MISSION_CARD_MAP[missionId];
+      if (!mission) continue;
+      for (const wordId of mission.requiredWordIds) {
+        if (!WORD_CARD_MAP[wordId]) continue;
+        if (onlyUnowned && owned.has(wordId)) continue;
+        words.add(wordId);
+      }
+    }
+    return [...words];
+  };
+
+  const uncompletedMissions = player.missionIds.filter(
+    (id) => !completed.has(id),
+  );
+  let pool = collectWords(uncompletedMissions, true);
+  if (pool.length === 0) pool = collectWords(player.missionIds, true);
+  if (pool.length === 0) pool = collectWords(player.missionIds, false);
+  if (pool.length === 0) return null;
+
+  return pool[Math.floor(rng() * pool.length)];
+}
+
 function applyLuckyBoxCard(
   state: AuthoritativeGameState,
   actorId: PlayerId,
   luckyId: string,
+  rng: () => number,
 ): AuthoritativeGameState {
   const card = LUCKY_BOX_CARD_MAP[luckyId];
   const oppId = otherPlayer(actorId);
   const me = state.players[actorId];
   const opp = state.players[oppId];
+
+  if (card.effect === "spell_mission_word") {
+    const rewardWordCardId = pickMissionWordForSpell(me, rng);
+    if (rewardWordCardId) {
+      return {
+        ...state,
+        phase: "resolve_challenge",
+        activeChallenge: {
+          cardId: card.id,
+          rewardWordCardId,
+          answered: false,
+          submittedAnswer: null,
+          isCorrect: null,
+          coinsAwarded: 0,
+          doubled: false,
+        },
+        log: appendLog(state, `🎁 Lucky Box: ${card.title} (${me.name}).`),
+      };
+    }
+    const fallbackNext = updatePlayer(state, actorId, (p) => ({
+      ...p,
+      coins: p.coins + 1,
+    }));
+    return {
+      ...fallbackNext,
+      phase: "resolve_card",
+      activeCardReveal: {
+        kind: "lucky_box",
+        title: card.title,
+        emoji: card.emoji,
+        description: card.description,
+        coinDelta: 1,
+      },
+      log: appendLog(fallbackNext, `🎁 Lucky Box: ${card.title} (${me.name}).`),
+    };
+  }
 
   let next = state;
   let coinDelta = 0;
@@ -933,14 +1046,6 @@ function applyLuckyBoxCard(
     case "coins_2":
       coinDelta = 2;
       next = updatePlayer(next, actorId, (p) => ({ ...p, coins: p.coins + 2 }));
-      break;
-    case "coins_3":
-      coinDelta = 3;
-      next = updatePlayer(next, actorId, (p) => ({ ...p, coins: p.coins + 3 }));
-      break;
-    case "coins_4":
-      coinDelta = 4;
-      next = updatePlayer(next, actorId, (p) => ({ ...p, coins: p.coins + 4 }));
       break;
     case "free_coupon":
       next = updatePlayer(next, actorId, (p) => ({

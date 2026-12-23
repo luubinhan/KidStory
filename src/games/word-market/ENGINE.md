@@ -97,7 +97,7 @@ Guard order in `reduceWordMarket`:
 | `market` | `resolve_market` | If `buffs.marketClosed`: `drawnCardIds: []`, `blockedByClosed: true`. Else draw 3 from that category deck |
 | `challenge` | `resolve_challenge` | Draw 1 challenge card |
 | `event` | `resolve_card` | Draw 1 event → `applyEventCard` |
-| `lucky_box` | `resolve_card` | Draw 1 lucky box → `applyLuckyBoxCard` |
+| `lucky_box` | `resolve_card` or `resolve_challenge` | Draw 1 lucky box → `applyLuckyBoxCard` (`spell_mission_word` enters `resolve_challenge` with `rewardWordCardId`) |
 
 ### Deck draws — `drawFromDeck`
 
@@ -140,7 +140,8 @@ Guard order in `reduceWordMarket`:
 
 | Effect | Result |
 |--------|--------|
-| `coins_1` … `coins_4` | +1 … +4 |
+| `coins_1`, `coins_2` | +1, +2 |
+| `spell_mission_word` | Enters `resolve_challenge` with a word from actor's `missionIds` (prefers unowned words from uncompleted missions); correct spelling awards that word card for 0 coins (and checks collection race win) |
 | `lose_1` | −1 (floored at 0) |
 | `steal_1` | Opponent −1 if they have any; actor **always** +1 |
 | `free_coupon` | `freeShopping` buff |

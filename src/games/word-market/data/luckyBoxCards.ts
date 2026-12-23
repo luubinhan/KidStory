@@ -17,17 +17,19 @@ export const LUCKY_BOX_CARDS = [
   },
   {
     id: "lucky-03",
-    effect: "coins_3",
-    title: "Golden Star Box",
-    emoji: "🌟",
-    description: "Bạn nhận được 3 đồng may mắn!",
+    effect: "spell_mission_word",
+    title: "Mission Spell Box",
+    emoji: "✨",
+    description:
+      "Đánh vần đúng một từ trong nhiệm vụ của bạn để nhận thẻ miễn phí không tốn xu!",
   },
   {
     id: "lucky-04",
-    effect: "coins_4",
-    title: "Jackpot Mystery!",
-    emoji: "🎉",
-    description: "Bạn nhận được 4 đồng may mắn!",
+    effect: "spell_mission_word",
+    title: "Magic Spelling Gift",
+    emoji: "🪄",
+    description:
+      "Đánh vần đúng một từ trong nhiệm vụ của bạn để nhận ngay thẻ từ đó miễn phí!",
   },
   {
     id: "lucky-05",

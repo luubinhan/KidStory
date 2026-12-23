@@ -109,8 +109,7 @@ export type EventCard = {
 export type LuckyBoxEffectType =
   | "coins_1"
   | "coins_2"
-  | "coins_3"
-  | "coins_4"
+  | "spell_mission_word"
   | "free_coupon"
   | "lose_1"
   | "steal_1";
@@ -177,6 +176,7 @@ export type ActiveMarketOffer = {
 
 export type ActiveChallengeState = {
   cardId: string;
+  rewardWordCardId?: string;
   answered: boolean;
   submittedAnswer: string | null;
   isCorrect: boolean | null;

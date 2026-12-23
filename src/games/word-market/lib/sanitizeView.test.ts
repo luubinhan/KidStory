@@ -23,4 +23,56 @@ assert.deepEqual(hostView.me.missionIds, state.players.host.missionIds);
 assert.equal(hostView.opponent.uncompletedMissionCount, 2);
 assert.equal("missionIds" in hostView.opponent, false);
 
+// Lucky Box mission spell hides rewardWordCardId from opponent until answered correctly
+const duringLuckySpell = {
+  ...state,
+  currentTurn: "host" as const,
+  phase: "resolve_challenge" as const,
+  activeChallenge: {
+    cardId: "lucky-03",
+    rewardWordCardId: "restaurant-cherry",
+    answered: false,
+    submittedAnswer: null,
+    isCorrect: null,
+    coinsAwarded: 0,
+    doubled: false,
+  },
+};
+assert.equal(
+  sanitizeView(duringLuckySpell, "host").activeChallenge?.rewardWordCardId,
+  "restaurant-cherry",
+);
+assert.equal(
+  sanitizeView(duringLuckySpell, "guest").activeChallenge?.rewardWordCardId,
+  undefined,
+);
+
+const afterLuckySpellCorrect = {
+  ...duringLuckySpell,
+  activeChallenge: {
+    ...duringLuckySpell.activeChallenge,
+    answered: true,
+    submittedAnswer: "CHERRY",
+    isCorrect: true,
+  },
+};
+assert.equal(
+  sanitizeView(afterLuckySpellCorrect, "guest").activeChallenge?.rewardWordCardId,
+  "restaurant-cherry",
+);
+
+const afterLuckySpellWrong = {
+  ...duringLuckySpell,
+  activeChallenge: {
+    ...duringLuckySpell.activeChallenge,
+    answered: true,
+    submittedAnswer: "APPLE",
+    isCorrect: false,
+  },
+};
+assert.equal(
+  sanitizeView(afterLuckySpellWrong, "guest").activeChallenge?.rewardWordCardId,
+  undefined,
+);
+
 console.log("sanitizeView.test.ts PASSED");
