@@ -89,7 +89,8 @@ export type EventEffectType =
   | "generous_customer"
   | "gift_exchange"
   | "find_treasure"
-  | "kind_neighbor";
+  | "kind_neighbor"
+  | "build_mission_sentence";
 
 export type EventCard = {
   id: string;
@@ -161,9 +162,15 @@ export type ActiveMarketOffer = {
   drawnCardIds: string[];
 };
 
+export type SentencePrompt = {
+  vietnamese: string;
+  words: readonly string[];
+};
+
 export type ActiveChallengeState = {
   cardId: string;
   rewardWordCardId?: string;
+  sentencePrompt?: SentencePrompt;
   answered: boolean;
   submittedAnswer: string | null;
   isCorrect: boolean | null;

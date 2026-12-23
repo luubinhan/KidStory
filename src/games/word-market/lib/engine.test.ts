@@ -101,7 +101,7 @@ const beforeChallenge = {
     },
   },
   activeChallenge: {
-    cardId: "ch-spell-1", // ORANGE, coinReward: 1
+    cardId: "ch-spell-2", // DRESS, coinReward: 2
     answered: false,
     submittedAnswer: null,
     isCorrect: null,
@@ -110,11 +110,11 @@ const beforeChallenge = {
 };
 const afterChallenge = reduceWordMarket(beforeChallenge, "host", {
   type: "SUBMIT_CHALLENGE",
-  answer: "orange",
+  answer: "dress",
 });
 assert.equal(afterChallenge.activeChallenge?.isCorrect, true);
-assert.equal(afterChallenge.activeChallenge?.coinsAwarded, 1);
-assert.equal(afterChallenge.players.host.coins, 11);
+assert.equal(afterChallenge.activeChallenge?.coinsAwarded, 2);
+assert.equal(afterChallenge.players.host.coins, 12);
 
 // 7. Trade proposal & acceptance swaps cards and coins atomically
 const tradeReady = {
@@ -398,5 +398,106 @@ const afterBuildSentenceWrong = reduceWordMarket(beforeBuildSentence, "host", {
 });
 assert.equal(afterBuildSentenceWrong.activeChallenge?.isCorrect, false);
 assert.deepEqual(afterBuildSentenceWrong.players.host.wordCardIds, []);
+
+// 13. Event build_mission_sentence picks a mission word + sentence prompt and awards it on correct sentence
+const beforeEventSentence = {
+  ...initial,
+  currentTurn: "host" as const,
+  phase: "turn_roll" as const,
+  decks: {
+    ...initial.decks,
+    events: ["event-13"],
+  },
+  players: {
+    ...initial.players,
+    host: {
+      ...initial.players.host,
+      position: 5,
+      coins: 5,
+      missionIds: ["mission-02", "mission-12"], // store-hat, store-t-shirt, store-shorts + school-notebook, school-ruler, school-bag
+      wordCardIds: ["store-hat"],
+    },
+  },
+};
+const landedOnEventSentence = reduceWordMarket(
+  beforeEventSentence,
+  "host",
+  { type: "ROLL_DICE" },
+  fixedRng([0.0, 0.0]), // roll = 1 -> index 6 (Event), pick index 0 from unowned mission words ("store-t-shirt")
+);
+assert.equal(landedOnEventSentence.players.host.position, 6);
+assert.equal(landedOnEventSentence.phase, "resolve_challenge");
+assert.equal(landedOnEventSentence.activeChallenge?.cardId, "event-13");
+assert.equal(
+  landedOnEventSentence.activeChallenge?.rewardWordCardId,
+  "store-t-shirt",
+);
+assert.ok(landedOnEventSentence.activeChallenge?.sentencePrompt);
+
+const expectedEventSentence =
+  landedOnEventSentence.activeChallenge!.sentencePrompt!.words.join(" ");
+const afterEventSentenceRight = reduceWordMarket(
+  landedOnEventSentence,
+  "host",
+  {
+    type: "SUBMIT_CHALLENGE",
+    answer: expectedEventSentence,
+  },
+);
+assert.equal(afterEventSentenceRight.activeChallenge?.isCorrect, true);
+assert.equal(afterEventSentenceRight.players.host.coins, 5);
+assert.ok(
+  afterEventSentenceRight.players.host.wordCardIds.includes("store-t-shirt"),
+);
+
+const afterEventSentenceConfirm = reduceWordMarket(
+  afterEventSentenceRight,
+  "host",
+  { type: "CONFIRM_MODAL" },
+);
+assert.equal(afterEventSentenceConfirm.phase, "turn_manage");
+assert.equal(afterEventSentenceConfirm.activeChallenge, null);
+
+const afterEventSentenceWrong = reduceWordMarket(
+  landedOnEventSentence,
+  "host",
+  {
+    type: "SUBMIT_CHALLENGE",
+    answer: "wrong sentence order",
+  },
+);
+assert.equal(afterEventSentenceWrong.activeChallenge?.isCorrect, false);
+assert.equal(
+  afterEventSentenceWrong.players.host.wordCardIds.includes("store-t-shirt"),
+  false,
+);
+
+// Winning collection race via Event build_mission_sentence
+const eventSentenceWinSetup = {
+  ...landedOnEventSentence,
+  players: {
+    ...landedOnEventSentence.players,
+    host: {
+      ...landedOnEventSentence.players.host,
+      wordCardIds: [
+        "restaurant-cherry",
+        "restaurant-banana",
+        "restaurant-orange",
+        "store-hat",
+        "store-shorts",
+        "people-father",
+        "people-mother",
+        "people-brother",
+      ],
+    },
+  },
+};
+const eventSentenceWon = reduceWordMarket(eventSentenceWinSetup, "host", {
+  type: "SUBMIT_CHALLENGE",
+  answer: expectedEventSentence,
+});
+assert.equal(eventSentenceWon.phase, "ended");
+assert.equal(eventSentenceWon.result?.reason, "collection_race");
+assert.equal(eventSentenceWon.result?.winnerId, "host");
 
 console.log("engine.test.ts PASSED");

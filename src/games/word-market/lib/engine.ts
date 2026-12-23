@@ -3,6 +3,7 @@ import { CHALLENGE_CARDS, CHALLENGE_CARD_MAP } from "../data/challengeCards";
 import { EVENT_CARDS, EVENT_CARD_MAP } from "../data/eventCards";
 import { LUCKY_BOX_CARDS, LUCKY_BOX_CARD_MAP } from "../data/luckyBoxCards";
 import { MISSION_CARDS, MISSION_CARD_MAP } from "../data/missionCards";
+import { MISSION_SENTENCE_BY_WORD_ID } from "../data/missionSentences";
 import {
   isTradeableWordCard,
   WORD_CARD_IDS_BY_CATEGORY,
@@ -16,6 +17,7 @@ import type {
   PlayerBuffs,
   PlayerId,
   PlayerState,
+  SentencePrompt,
 } from "../types";
 import { getTotalCompletedSets, isMissionSatisfied } from "./collections";
 import { buildGameResult } from "./scoring";
@@ -539,6 +541,48 @@ export function reduceWordMarket(
         return state;
       }
 
+      if (
+        state.activeChallenge.sentencePrompt &&
+        state.activeChallenge.rewardWordCardId
+      ) {
+        const wordCard = WORD_CARD_MAP[state.activeChallenge.rewardWordCardId];
+        if (!wordCard) return state;
+
+        const expectedSentence = normalizeSentence(
+          state.activeChallenge.sentencePrompt.words.join(" "),
+        );
+        const isCorrect =
+          normalizeSentence(intent.answer) === expectedSentence;
+        const me = state.players[actorId];
+
+        let next = state;
+        if (isCorrect) {
+          next = updatePlayer(next, actorId, (p) => ({
+            ...p,
+            wordCardIds: [...p.wordCardIds, wordCard.id],
+          }));
+        }
+
+        next = {
+          ...next,
+          activeChallenge: {
+            ...state.activeChallenge,
+            answered: true,
+            submittedAnswer: intent.answer.trim(),
+            isCorrect,
+            coinsAwarded: 0,
+          },
+          log: appendLog(
+            next,
+            isCorrect
+              ? `⚡ ${me.name} built the sentence and received ${wordCard.emoji} ${wordCard.word}!`
+              : `❌ ${me.name} missed the Event sentence challenge.`,
+          ),
+        };
+
+        return isCorrect ? checkCollectionRaceWin(next, actorId) : next;
+      }
+
       if (state.activeChallenge.rewardWordCardId) {
         const wordCard = WORD_CARD_MAP[state.activeChallenge.rewardWordCardId];
         if (!wordCard) return state;
@@ -789,7 +833,7 @@ function resolveSpace(
       ...state,
       decks: { ...state.decks, events: nextDeck },
     };
-    return applyEventCard(withDeck, actorId, card.id);
+    return applyEventCard(withDeck, actorId, card.id, rng);
   }
 
   if (space.type === "lucky_box") {
@@ -810,15 +854,70 @@ function resolveSpace(
   return { ...state, phase: "turn_manage" };
 }
 
+function getSentencePromptForWord(
+  wordCardId: string,
+  rng: () => number,
+): SentencePrompt | null {
+  const mapped = MISSION_SENTENCE_BY_WORD_ID[wordCardId];
+  if (mapped) return mapped;
+
+  const fallbackCards = CHALLENGE_CARDS.filter(
+    (c) => c.type === "build_sentence",
+  );
+  if (fallbackCards.length === 0) return null;
+  const picked = fallbackCards[Math.floor(rng() * fallbackCards.length)];
+  return { vietnamese: picked.vietnamese, words: picked.words };
+}
+
 function applyEventCard(
   state: AuthoritativeGameState,
   actorId: PlayerId,
   eventId: string,
+  rng: () => number,
 ): AuthoritativeGameState {
   const card = EVENT_CARD_MAP[eventId];
   const oppId = otherPlayer(actorId);
   const me = state.players[actorId];
   const opp = state.players[oppId];
+
+  if (card.effect === "build_mission_sentence") {
+    const rewardWordCardId = pickMissionWord(me, rng);
+    const sentencePrompt = rewardWordCardId
+      ? getSentencePromptForWord(rewardWordCardId, rng)
+      : null;
+    if (rewardWordCardId && sentencePrompt) {
+      return {
+        ...state,
+        phase: "resolve_challenge",
+        activeChallenge: {
+          cardId: card.id,
+          rewardWordCardId,
+          sentencePrompt,
+          answered: false,
+          submittedAnswer: null,
+          isCorrect: null,
+          coinsAwarded: 0,
+        },
+        log: appendLog(state, `⚡ Event: ${card.title} (${me.name}).`),
+      };
+    }
+    const fallbackNext = updatePlayer(state, actorId, (p) => ({
+      ...p,
+      coins: p.coins + 1,
+    }));
+    return {
+      ...fallbackNext,
+      phase: "resolve_card",
+      activeCardReveal: {
+        kind: "event",
+        title: card.title,
+        emoji: card.emoji,
+        description: card.description,
+        coinDelta: 1,
+      },
+      log: appendLog(fallbackNext, `⚡ Event: ${card.title} (${me.name}).`),
+    };
+  }
 
   let next = state;
   let coinDelta = 0;
@@ -914,7 +1013,7 @@ function normalizeSpelling(text: string): string {
   return text.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
 }
 
-function pickMissionWordForSpell(
+function pickMissionWord(
   player: PlayerState,
   rng: () => number,
 ): string | null {
@@ -959,7 +1058,7 @@ function applyLuckyBoxCard(
   const me = state.players[actorId];
 
   if (card.effect === "spell_mission_word") {
-    const rewardWordCardId = pickMissionWordForSpell(me, rng);
+    const rewardWordCardId = pickMissionWord(me, rng);
     if (rewardWordCardId) {
       return {
         ...state,

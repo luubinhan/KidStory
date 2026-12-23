@@ -48,10 +48,24 @@ export function sanitizeView(
             viewerId !== state.currentTurn &&
             !(state.activeChallenge.answered && state.activeChallenge.isCorrect);
           if (hideRewardWord) {
-            const { rewardWordCardId: _hidden, ...rest } = state.activeChallenge;
+            const {
+              rewardWordCardId: _hiddenWord,
+              sentencePrompt: _hiddenSentence,
+              ...rest
+            } = state.activeChallenge;
             return rest;
           }
-          return { ...state.activeChallenge };
+          return {
+            ...state.activeChallenge,
+            ...(state.activeChallenge.sentencePrompt
+              ? {
+                  sentencePrompt: {
+                    vietnamese: state.activeChallenge.sentencePrompt.vietnamese,
+                    words: [...state.activeChallenge.sentencePrompt.words],
+                  },
+                }
+              : {}),
+          };
         })()
       : null,
     activeCardReveal: state.activeCardReveal ? { ...state.activeCardReveal } : null,

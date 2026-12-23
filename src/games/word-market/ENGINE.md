@@ -96,7 +96,7 @@ Guard order in `reduceWordMarket`:
 | `bonus` | `resolve_card` | +2 coins |
 | `market` | `resolve_market` | Draw 3 from that category deck |
 | `challenge` | `resolve_challenge` | Draw 1 challenge card |
-| `event` | `resolve_card` | Draw 1 event → `applyEventCard` |
+| `event` | `resolve_card` or `resolve_challenge` | Draw 1 event → `applyEventCard` (`build_mission_sentence` enters `resolve_challenge` with `rewardWordCardId` + `sentencePrompt`) |
 | `lucky_box` | `resolve_card` or `resolve_challenge` | Draw 1 lucky box → `applyLuckyBoxCard` (`spell_mission_word` enters `resolve_challenge` with `rewardWordCardId`) |
 
 ### Deck draws — `drawFromDeck`
@@ -130,6 +130,7 @@ Guard order in `reduceWordMarket`:
 | `market_festival` | + number of completed sets |
 | `kind_neighbor` | Take 1 coin from opponent if they have any |
 | `gift_exchange` | If both players hold a tradeable card → `activeCardReveal.triggersGiftExchange = true` (UI then opens trade modal with `isGiftExchange`). Else +1 coin |
+| `build_mission_sentence` | Enters `resolve_challenge` with a word from actor's `missionIds` (prefers unowned words from uncompleted missions) and a matching `sentencePrompt`; correct sentence awards that word card for 0 coins (and checks collection race win) |
 
 ## Lucky box — `applyLuckyBoxCard`
 

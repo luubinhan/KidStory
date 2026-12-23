@@ -74,4 +74,60 @@ assert.equal(
   undefined,
 );
 
+// Event build_mission_sentence hides both rewardWordCardId and sentencePrompt from opponent until answered correctly
+const duringEventSentence = {
+  ...state,
+  currentTurn: "host" as const,
+  phase: "resolve_challenge" as const,
+  activeChallenge: {
+    cardId: "event-13",
+    rewardWordCardId: "restaurant-cherry",
+    sentencePrompt: {
+      vietnamese: "Tôi muốn một quả anh đào",
+      words: ["I", "want", "a", "cherry"],
+    },
+    answered: false,
+    submittedAnswer: null,
+    isCorrect: null,
+    coinsAwarded: 0,
+  },
+};
+assert.equal(
+  sanitizeView(duringEventSentence, "host").activeChallenge?.rewardWordCardId,
+  "restaurant-cherry",
+);
+assert.deepEqual(
+  sanitizeView(duringEventSentence, "host").activeChallenge?.sentencePrompt
+    ?.words,
+  ["I", "want", "a", "cherry"],
+);
+assert.equal(
+  sanitizeView(duringEventSentence, "guest").activeChallenge?.rewardWordCardId,
+  undefined,
+);
+assert.equal(
+  sanitizeView(duringEventSentence, "guest").activeChallenge?.sentencePrompt,
+  undefined,
+);
+
+const afterEventSentenceCorrect = {
+  ...duringEventSentence,
+  activeChallenge: {
+    ...duringEventSentence.activeChallenge,
+    answered: true,
+    submittedAnswer: "I want a cherry",
+    isCorrect: true,
+  },
+};
+assert.equal(
+  sanitizeView(afterEventSentenceCorrect, "guest").activeChallenge
+    ?.rewardWordCardId,
+  "restaurant-cherry",
+);
+assert.deepEqual(
+  sanitizeView(afterEventSentenceCorrect, "guest").activeChallenge
+    ?.sentencePrompt?.words,
+  ["I", "want", "a", "cherry"],
+);
+
 console.log("sanitizeView.test.ts PASSED");

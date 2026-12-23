@@ -3,9 +3,11 @@ import { RotateCcw, Volume2 } from "lucide-react";
 import coinImg from "@/src/assets/coin.webp";
 import correctSoundUrl from "@/src/assets/sound/correct.mp3";
 import goldSoundUrl from "@/src/assets/sound/gold.mp3";
+import wowSoundUrl from "@/src/assets/sound/wow.mp3";
 import { prefetchAudioUrls, resolveAudioSrc } from "@/src/lib/audioUrlCache";
 import { cn } from "@/src/lib/utils";
 import { CHALLENGE_CARD_MAP } from "../data/challengeCards";
+import { EVENT_CARD_MAP } from "../data/eventCards";
 import { LUCKY_BOX_CARD_MAP } from "../data/luckyBoxCards";
 import { WORD_CARD_MAP } from "../data/wordCards";
 import type { PlayerView } from "../types";
@@ -54,15 +56,27 @@ export function WordMarketChallengeModal({
   const luckyCard = challengeState
     ? LUCKY_BOX_CARD_MAP[challengeState.cardId]
     : null;
+  const eventCard = challengeState
+    ? EVENT_CARD_MAP[challengeState.cardId]
+    : null;
   const rewardWordCard = challengeState?.rewardWordCardId
     ? WORD_CARD_MAP[challengeState.rewardWordCardId]
     : null;
 
   const isLuckyBoxSpell = Boolean(luckyCard);
-  const isBuildSentence = card?.type === "build_sentence";
-  const sentenceRewardCard = isBuildSentence
-    ? WORD_CARD_MAP[card.rewardWordCardId] ?? null
-    : null;
+  const isEventBuildSentence = Boolean(eventCard);
+  const isBuildSentence =
+    card?.type === "build_sentence" || isEventBuildSentence;
+  const sentencePrompt = isEventBuildSentence
+    ? challengeState?.sentencePrompt ?? null
+    : card?.type === "build_sentence"
+      ? { vietnamese: card.vietnamese, words: card.words }
+      : null;
+  const sentenceRewardCard = isEventBuildSentence
+    ? rewardWordCard
+    : card?.type === "build_sentence"
+      ? WORD_CARD_MAP[card.rewardWordCardId] ?? null
+      : null;
   const spellWord = isLuckyBoxSpell
     ? rewardWordCard?.word ?? null
     : card?.type === "spell_it"
@@ -73,7 +87,7 @@ export function WordMarketChallengeModal({
   const [pickedIndices, setPickedIndices] = useState<number[]>([]);
 
   useEffect(() => {
-    prefetchAudioUrls([goldSoundUrl, correctSoundUrl]);
+    prefetchAudioUrls([goldSoundUrl, correctSoundUrl, wowSoundUrl]);
   }, []);
 
   useEffect(() => {
@@ -81,13 +95,20 @@ export function WordMarketChallengeModal({
   }, [challengeState?.cardId, challengeState?.rewardWordCardId]);
 
   useEffect(() => {
-    if (!isLuckyBoxSpell || !challengeState || challengeState.answered) return;
+    if (
+      (!isLuckyBoxSpell && !isEventBuildSentence) ||
+      !challengeState ||
+      challengeState.answered
+    ) {
+      return;
+    }
     if (typeof window === "undefined") return;
 
+    const soundUrl = isEventBuildSentence ? wowSoundUrl : goldSoundUrl;
     let cancelled = false;
     void (async () => {
       try {
-        const src = await resolveAudioSrc(goldSoundUrl);
+        const src = await resolveAudioSrc(soundUrl);
         if (cancelled) return;
         const audio = new Audio(src);
         await audio.play();
@@ -101,6 +122,7 @@ export function WordMarketChallengeModal({
     };
   }, [
     isLuckyBoxSpell,
+    isEventBuildSentence,
     challengeState?.cardId,
     challengeState?.rewardWordCardId,
     view.turnNumber,
@@ -142,14 +164,19 @@ export function WordMarketChallengeModal({
   }, [spellWord, challengeState?.cardId, challengeState?.rewardWordCardId, view.turnNumber]);
 
   const scrambledWords = useMemo(() => {
-    if (!isBuildSentence || !card || !challengeState) return [];
+    if (!sentencePrompt || !challengeState) return [];
     return deterministicScrambleList(
-      card.words,
-      `${challengeState.cardId}-${view.turnNumber}`,
+      sentencePrompt.words,
+      `${challengeState.cardId}-${challengeState.rewardWordCardId ?? ""}-${view.turnNumber}`,
     );
-  }, [isBuildSentence, card, challengeState?.cardId, view.turnNumber]);
+  }, [
+    sentencePrompt,
+    challengeState?.cardId,
+    challengeState?.rewardWordCardId,
+    view.turnNumber,
+  ]);
 
-  if (!challengeState || (!card && !luckyCard)) return null;
+  if (!challengeState || (!card && !luckyCard && !eventCard)) return null;
 
   const isMyTurn = view.currentTurn === view.viewerId;
   const spelledWord = pickedIndices.map((idx) => scrambled[idx]).join("");
@@ -157,11 +184,13 @@ export function WordMarketChallengeModal({
 
   const typeLabel = isLuckyBoxSpell
     ? luckyCard!.title
-    : card!.type === "build_sentence"
-      ? "Build the Sentence"
-      : card!.type === "find_meaning"
-        ? "Find the Meaning"
-        : "Spell It!";
+    : isEventBuildSentence
+      ? eventCard!.title
+      : card!.type === "build_sentence"
+        ? "Build the Sentence"
+        : card!.type === "find_meaning"
+          ? "Find the Meaning"
+          : "Spell It!";
 
   const renderLetterSlots = (word: string) => {
     let letterIdx = 0;
@@ -204,7 +233,11 @@ export function WordMarketChallengeModal({
       <div
         className={cn(
           "w-full max-w-lg overflow-y-auto rounded-3xl border-2 bg-white p-6 shadow-2xl",
-          isLuckyBoxSpell ? "border-teal-300" : "border-orange-300",
+          isLuckyBoxSpell
+            ? "border-teal-300"
+            : isEventBuildSentence
+              ? "border-purple-300"
+              : "border-orange-300",
         )}
       >
         <div className="mb-4 flex items-center justify-between">
@@ -214,26 +247,38 @@ export function WordMarketChallengeModal({
                 "inline-block rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase",
                 isLuckyBoxSpell
                   ? "bg-teal-100 text-teal-800"
-                  : "bg-orange-100 text-orange-700",
+                  : isEventBuildSentence
+                    ? "bg-purple-100 text-purple-800"
+                    : "bg-orange-100 text-orange-700",
               )}
             >
               {isLuckyBoxSpell
                 ? `${luckyCard!.emoji} Lucky Box • ${typeLabel}`
-                : `❓ Challenge • ${typeLabel}`}
+                : isEventBuildSentence
+                  ? `${eventCard!.emoji} Event • ${typeLabel}`
+                  : `❓ Challenge • ${typeLabel}`}
             </span>
             <p className="mt-1 text-xs font-semibold text-slate-500">
               {isMyTurn
                 ? isLuckyBoxSpell
                   ? luckyCard!.description
-                  : ""
+                  : isEventBuildSentence
+                    ? eventCard!.description
+                    : ""
                 : isLuckyBoxSpell
                   ? `${view.opponent.name} is spelling a Lucky Box mission word...`
-                  : `${view.opponent.name} is solving a Challenge...`}
+                  : isEventBuildSentence
+                    ? `${view.opponent.name} is building a mission sentence...`
+                    : `${view.opponent.name} is solving a Challenge...`}
             </p>
           </div>
           {isLuckyBoxSpell ? (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-teal-100 px-3 py-1 text-xs font-black text-teal-800">
               🎁 Free Card
+            </span>
+          ) : isEventBuildSentence ? (
+            <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-purple-100 px-3 py-1 text-xs font-black text-purple-800">
+              🎁 {sentenceRewardCard ? `${sentenceRewardCard.emoji} ${sentenceRewardCard.word}` : "Free Card"}
             </span>
           ) : card!.type === "build_sentence" ? (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-orange-100 px-3 py-1 text-xs font-black text-orange-800">
@@ -281,15 +326,34 @@ export function WordMarketChallengeModal({
           </div>
         )}
 
-        {card?.type === "build_sentence" && (
-          <div className="mb-5 rounded-2xl bg-orange-50 p-4 text-center">
+        {isEventBuildSentence && !sentencePrompt && !challengeState.answered && (
+          <div className="mb-5 rounded-2xl bg-purple-50 p-6 text-center">
+            <div className="text-6xl">{eventCard!.emoji}</div>
+            <p className="mt-3 text-sm font-bold text-slate-600">
+              Waiting for {view.opponent.name} to build their mission sentence...
+            </p>
+          </div>
+        )}
+
+        {isBuildSentence && sentencePrompt && (
+          <div
+            className={cn(
+              "mb-5 rounded-2xl p-4 text-center",
+              isEventBuildSentence ? "bg-purple-50" : "bg-orange-50",
+            )}
+          >
             <p className="text-base font-extrabold text-slate-800">
-              “{card.vietnamese}”
+              “{sentencePrompt.vietnamese}”
             </p>
             <p className="mt-1 text-xs font-semibold text-slate-500">
               Arrange the words to make an English sentence
             </p>
-            <div className="mt-4 flex min-h-12 flex-wrap items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-orange-200 bg-white/80 p-2.5">
+            <div
+              className={cn(
+                "mt-4 flex min-h-12 flex-wrap items-center justify-center gap-2 rounded-2xl border-2 border-dashed bg-white/80 p-2.5",
+                isEventBuildSentence ? "border-purple-200" : "border-orange-200",
+              )}
+            >
               {pickedIndices.length === 0 ? (
                 <span className="text-xs font-semibold text-slate-400">
                   Tap words below in order...
@@ -305,7 +369,12 @@ export function WordMarketChallengeModal({
                         prev.filter((_, i) => i !== slotIdx),
                       )
                     }
-                    className="cursor-pointer rounded-xl border-2 border-orange-300 bg-orange-100 px-3 py-1.5 text-sm font-black text-slate-900 transition hover:bg-orange-200 disabled:cursor-default"
+                    className={cn(
+                      "cursor-pointer rounded-xl border-2 px-3 py-1.5 text-sm font-black text-slate-900 transition disabled:cursor-default",
+                      isEventBuildSentence
+                        ? "border-purple-300 bg-purple-100 hover:bg-purple-200"
+                        : "border-orange-300 bg-orange-100 hover:bg-orange-200",
+                    )}
                   >
                     {scrambledWords[wordIdx]}
                   </button>
@@ -370,7 +439,7 @@ export function WordMarketChallengeModal({
               </div>
             )}
 
-            {card && card.type === "build_sentence" && (
+            {isBuildSentence && sentencePrompt && (
               <div className="space-y-3">
                 <div className="flex flex-wrap justify-center gap-2">
                   {scrambledWords.map((word, idx) => {
@@ -385,7 +454,9 @@ export function WordMarketChallengeModal({
                           "cursor-pointer rounded-xl border-2 px-3.5 py-2 text-sm font-black transition",
                           used
                             ? "border-slate-200 bg-slate-100 text-slate-300"
-                            : "border-orange-300 bg-white text-slate-800 shadow-xs hover:bg-orange-100",
+                            : isEventBuildSentence
+                              ? "border-purple-300 bg-white text-slate-800 shadow-xs hover:bg-purple-100"
+                              : "border-orange-300 bg-white text-slate-800 shadow-xs hover:bg-orange-100",
                         )}
                       >
                         {word}
@@ -404,11 +475,11 @@ export function WordMarketChallengeModal({
                   </button>
                   <button
                     type="button"
-                    disabled={pickedIndices.length < card.words.length}
+                    disabled={pickedIndices.length < sentencePrompt.words.length}
                     onClick={() => onSubmitAnswer(builtSentence)}
                     className={cn(
                       "cursor-pointer rounded-xl px-5 py-2 text-xs font-extrabold text-white shadow-sm",
-                      pickedIndices.length === card.words.length
+                      pickedIndices.length === sentencePrompt.words.length
                         ? "bg-emerald-500 hover:bg-emerald-600"
                         : "cursor-not-allowed bg-slate-300",
                     )}
@@ -494,13 +565,19 @@ export function WordMarketChallengeModal({
                   : rewardWordCard
                     ? `😅 Not quite! Correct answer: ${rewardWordCard.word}`
                     : `😅 ${view.opponent.name} missed the Lucky Box spelling challenge.`
-                : card!.type === "build_sentence"
+                : isEventBuildSentence
                   ? challengeState.isCorrect && sentenceRewardCard
                     ? `🎉 Correct! ${isMyTurn ? "You" : view.opponent.name} received ${sentenceRewardCard.emoji} ${sentenceRewardCard.word}!`
-                    : `😅 Not quite! Correct answer: ${card!.words.join(" ")}`
-                  : challengeState.isCorrect
-                    ? `🎉 Correct! +${challengeState.coinsAwarded} coin${challengeState.coinsAwarded === 1 ? "" : "s"}`
-                    : `😅 Not quite! Correct answer: ${card!.type === "spell_it" ? card!.word : card!.correctAnswer}`}
+                    : sentencePrompt
+                      ? `😅 Not quite! Correct answer: ${sentencePrompt.words.join(" ")}`
+                      : `😅 ${view.opponent.name} missed the Event sentence challenge.`
+                  : card!.type === "build_sentence"
+                    ? challengeState.isCorrect && sentenceRewardCard
+                      ? `🎉 Correct! ${isMyTurn ? "You" : view.opponent.name} received ${sentenceRewardCard.emoji} ${sentenceRewardCard.word}!`
+                      : `😅 Not quite! Correct answer: ${card!.words.join(" ")}`
+                    : challengeState.isCorrect
+                      ? `🎉 Correct! +${challengeState.coinsAwarded} coin${challengeState.coinsAwarded === 1 ? "" : "s"}`
+                      : `😅 Not quite! Correct answer: ${card!.type === "spell_it" ? card!.word : card!.correctAnswer}`}
             </p>
             {isMyTurn && (
               <button

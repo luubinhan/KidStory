@@ -29,6 +29,14 @@ export const EVENT_CARDS = [
     emoji: "🛍️",
     description: "Khách hàng thân thiết tặng bạn 2 đồng!",
   },
+  {
+    id: "event-13",
+    effect: "build_mission_sentence",
+    title: "Mission Sentence",
+    emoji: "✍️",
+    description:
+      "Sắp xếp câu tiếng Anh đúng để nhận ngay một thẻ từ trong nhiệm vụ của bạn!",
+  },
   // {
   //   id: "event-08",
   //   effect: "gift_exchange",
