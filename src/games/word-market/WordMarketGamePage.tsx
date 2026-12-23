@@ -1,5 +1,5 @@
-import { useCallback, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { Link, useBlocker, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import { ArrowLeft, BookOpen, Copy, WifiOff } from "lucide-react";
 import { useWordMarketSession } from "./useWordMarketSession";
@@ -17,6 +17,9 @@ import { WordMarketErrorModal } from "./components/WordMarketErrorModal";
 import { WordMarketEndScreen } from "./components/WordMarketEndScreen";
 import { WordMarketDiceRollOverlay } from "./components/WordMarketDiceRollOverlay";
 
+const LEAVE_CONFIRM_MESSAGE =
+  "Are you sure you want to leave Word Market? Your current game session may be lost.";
+
 export default function WordMarketGamePage() {
   const [searchParams] = useSearchParams();
   const initialRoom = searchParams.get("room");
@@ -26,6 +29,33 @@ export default function WordMarketGamePage() {
   const [rulesOpen, setRulesOpen] = useState(false);
   const [tradeComposerOpen, setTradeComposerOpen] = useState(false);
   const [giftExchangeMode, setGiftExchangeMode] = useState(false);
+
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      currentLocation.pathname !== nextLocation.pathname,
+  );
+
+  useEffect(() => {
+    if (blocker.state !== "blocked") return;
+
+    if (window.confirm(LEAVE_CONFIRM_MESSAGE)) {
+      blocker.proceed();
+    } else {
+      blocker.reset();
+    }
+  }, [blocker]);
+
+  useEffect(() => {
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
+  }, []);
 
   const handleRollDice = useCallback(() => {
     pawnAnim.startDiceRoll();
