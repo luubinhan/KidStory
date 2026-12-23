@@ -275,7 +275,7 @@ export type PlayerView = {
 export type GameIntent =
   | { type: "ROLL_DICE" }
   | { type: "BUY_WORD_CARD"; cardId: string }
-  | { type: "SKIP_MARKET" }
+  | { type: "SKIP_MARKET"; endTurn?: boolean }
   | { type: "SUBMIT_CHALLENGE"; answer: string }
   | { type: "CONFIRM_MODAL" }
   | { type: "CLAIM_MISSION"; missionId: string }

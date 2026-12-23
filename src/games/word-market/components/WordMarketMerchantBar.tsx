@@ -1,5 +1,6 @@
 import { Clock, Coins, Layers, Trophy } from "lucide-react";
 import { cn } from "@/src/lib/utils";
+import coinImg from "@/src/assets/coin.webp";
 import type { PlayerView } from "../types";
 import { getTotalCompletedSets } from "../lib/collections";
 
@@ -41,19 +42,16 @@ export function WordMarketMerchantBar({ view }: WordMarketMerchantBarProps) {
               </span>
             </div>
             <div className="mt-0.5 flex items-center gap-2.5 text-xs font-bold text-slate-600">
-              <span className="inline-flex items-center gap-0.5 text-amber-600">
-                <Coins className="h-3.5 w-3.5" />
-                {view.me.coins}
-              </span>
+              
               <span className="inline-flex items-center gap-0.5 text-indigo-600">
-                <Layers className="h-3.5 w-3.5" />
-                {mySets}/3 sets
-              </span>
-              <span className="text-slate-400">
-                {view.me.wordCardIds.length} cards
+                🎯 {mySets}/3
               </span>
             </div>
           </div>
+        </div>
+        <div className="inline-flex items-center gap-0.5 text-amber-600">
+          <img src={coinImg} alt="coin" className="h-8 w-8 object-contain" />
+          <strong>{view.me.coins}</strong>
         </div>
       </div>
 
@@ -103,19 +101,18 @@ export function WordMarketMerchantBar({ view }: WordMarketMerchantBarProps) {
               </span>
             </div>
             <div className="mt-0.5 flex items-center gap-2.5 text-xs font-bold text-slate-600">
-              <span className="inline-flex items-center gap-0.5 text-amber-600">
-                <Coins className="h-3.5 w-3.5" />
-                {view.opponent.coins}
-              </span>
+              
               <span className="inline-flex items-center gap-0.5 text-indigo-600">
-                <Layers className="h-3.5 w-3.5" />
-                {oppSets}/3 sets
-              </span>
-              <span className="text-slate-400">
-                {view.opponent.wordCardIds.length} cards
+                🎯 {oppSets}/3
               </span>
             </div>
           </div>
+        </div>
+        <div className="inline-flex items-center gap-0.5 text-amber-600">
+          <img src={coinImg} alt="coin" className="h-8 w-8 object-contain" />
+          <strong>
+            {view.opponent.coins}
+          </strong>
         </div>
       </div>
     </div>

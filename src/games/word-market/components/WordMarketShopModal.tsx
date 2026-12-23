@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Volume2 } from "lucide-react";
+import { ArrowRight, Volume2 } from "lucide-react";
 import coinImg from "@/src/assets/coin.webp";
 import { cn } from "@/src/lib/utils";
 import { CATEGORY_META } from "../data/boardSpaces";
@@ -12,6 +12,7 @@ type WordMarketShopModalProps = {
   view: PlayerView;
   onBuyCard: (cardId: string) => void;
   onSkip: () => void;
+  onEndTurn: () => void;
   onSpeakWord: (word: string) => void;
 };
 
@@ -19,6 +20,7 @@ export function WordMarketShopModal({
   view,
   onBuyCard,
   onSkip,
+  onEndTurn,
   onSpeakWord,
 }: WordMarketShopModalProps) {
   const offer = view.activeMarket;
@@ -172,13 +174,21 @@ export function WordMarketShopModal({
             </div>
 
             {isMyTurn && (
-              <div className="mt-4 flex justify-end">
+              <div className="mt-4 flex gap-2">
                 <button
                   type="button"
                   onClick={onSkip}
-                  className="rounded-xl cursor-pointer w-full border border-slate-300 bg-white px-4 py-2 text-l font-bold text-slate-600 hover:bg-slate-50"
+                  className="flex-1 cursor-pointer rounded-xl border border-slate-300 bg-white px-4 py-2 text-l font-bold text-slate-600 hover:bg-slate-50"
                 >
                   {isPeopleCategory ? "Skip Calling" : "Skip Buying"}
+                </button>
+                <button
+                  type="button"
+                  onClick={onEndTurn}
+                  className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-4 py-2 text-l font-extrabold text-white shadow-xs transition hover:from-emerald-600 hover:to-teal-600"
+                >
+                  End turn
+                  <ArrowRight className="h-4 w-4" />
                 </button>
               </div>
             )}

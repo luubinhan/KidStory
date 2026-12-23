@@ -95,7 +95,7 @@ export function WordMarketBoard({
                     <motion.span
                       layoutId={`wm-pawn-${view.me.id}`}
                       transition={{ type: "spring", stiffness: 420, damping: 26 }}
-                      className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-emerald-600 bg-white text-2xl shadow-md"
+                      className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-emerald-600 bg-white text-4xl shadow-md"
                       title={view.me.name}
                     >
                       {view.me.avatar}
@@ -105,7 +105,7 @@ export function WordMarketBoard({
                     <motion.span
                       layoutId={`wm-pawn-${view.opponent.id}`}
                       transition={{ type: "spring", stiffness: 420, damping: 26 }}
-                      className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-sky-600 bg-white text-2xl shadow-md"
+                      className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-sky-600 bg-white text-4xl shadow-md"
                       title={view.opponent.name}
                     >
                       {view.opponent.avatar}

@@ -192,10 +192,6 @@ export function WordMarketDiceRollOverlay({
             exit={{ scale: 0.96, opacity: 0 }}
             className="flex w-full max-w-md flex-col items-center"
           >
-            <div className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-4 py-1.5 text-sm font-extrabold text-amber-800">
-              <span className="text-lg">{playerAvatar}</span>
-              <span>{playerName}</span>
-            </div>
             {/* 3D Perspective Stage */}
             <div
               className="relative my-14 flex flex-col items-center justify-center sm:my-16"

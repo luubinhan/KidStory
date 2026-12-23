@@ -509,6 +509,7 @@ export function reduceWordMarket(
 
     case "SKIP_MARKET": {
       if (state.phase !== "resolve_market" || !state.activeMarket) return state;
+      if (intent.endTurn && state.pendingTrade) return state;
       const { category, drawnCardIds, blockedByClosed } = state.activeMarket;
       const me = state.players[actorId];
 
@@ -520,7 +521,7 @@ export function reduceWordMarket(
         }));
       }
 
-      return {
+      next = {
         ...next,
         phase: "turn_manage",
         activeMarket: null,
@@ -538,6 +539,17 @@ export function reduceWordMarket(
             : `${me.name} skipped buying at ${CATEGORY_META[category].name}.`,
         ),
       };
+
+      if (intent.endTurn) {
+        return {
+          ...next,
+          phase: "turn_roll",
+          currentTurn: otherPlayer(actorId),
+          turnNumber: next.turnNumber + 1,
+        };
+      }
+
+      return next;
     }
 
     case "SUBMIT_CHALLENGE": {

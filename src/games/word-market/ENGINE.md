@@ -79,7 +79,7 @@ Guard order in `reduceWordMarket`:
 |--------|---------------|--------------|--------|
 | `ROLL_DICE` | `turn_roll` | no `pendingTrade` | Roll 1d6, move `(pos + roll) % 28`, +2 coins if `pos + roll >= 28`, log, then `resolveSpace` |
 | `BUY_WORD_CARD` | `resolve_market` | card in `drawnCardIds`, not `blockedByClosed`, enough coins at effective price | Pay, add card, consume buffs, return unselected cards to bottom of category deck, check race win → `turn_manage` |
-| `SKIP_MARKET` | `resolve_market` | — | Return all drawn cards to deck bottom; if `blockedByClosed`, clear `marketClosed` buff → `turn_manage` |
+| `SKIP_MARKET` | `resolve_market` | if `endTurn`, no `pendingTrade` | Return all drawn cards to deck bottom; if `blockedByClosed`, clear `marketClosed` buff → `turn_manage` (or if `endTurn: true`, switch `currentTurn`, `turnNumber + 1`, `phase = turn_roll`) |
 | `SUBMIT_CHALLENGE` | `resolve_challenge` | not yet `answered` | Grade answer, award coins, mark `answered` (phase unchanged) |
 | `CONFIRM_MODAL` | `resolve_challenge` (answered) or `resolve_card` | — | Clear active modal → `turn_manage` |
 | `CLAIM_MISSION` | `turn_roll` / `turn_manage` | mission owned, not completed, `isMissionSatisfied` | `+coinReward` now; `bonusPoints` counted at scoring |

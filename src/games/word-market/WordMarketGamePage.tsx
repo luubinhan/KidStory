@@ -214,6 +214,9 @@ export default function WordMarketGamePage() {
                     session.sendIntent({ type: "BUY_WORD_CARD", cardId })
                   }
                   onSkip={() => session.sendIntent({ type: "SKIP_MARKET" })}
+                  onEndTurn={() =>
+                    session.sendIntent({ type: "SKIP_MARKET", endTurn: true })
+                  }
                   onSpeakWord={session.speakWord}
                 />
               )}

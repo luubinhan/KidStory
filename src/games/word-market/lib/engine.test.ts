@@ -273,4 +273,18 @@ assert.equal(landedOnPlace.phase, "resolve_market");
 assert.equal(landedOnPlace.activeMarket?.category, "place");
 assert.equal(landedOnPlace.activeMarket?.drawnCardIds.length, 3);
 
+// 10. SKIP_MARKET with endTurn: true skips buying and immediately ends the turn
+const skippedAndEnded = reduceWordMarket(landedOnPlace, "host", {
+  type: "SKIP_MARKET",
+  endTurn: true,
+});
+assert.equal(skippedAndEnded.phase, "turn_roll");
+assert.equal(skippedAndEnded.activeMarket, null);
+assert.equal(skippedAndEnded.currentTurn, "guest");
+assert.equal(skippedAndEnded.turnNumber, landedOnPlace.turnNumber + 1);
+assert.equal(
+  skippedAndEnded.decks.words.place.length,
+  landedOnPlace.decks.words.place.length + 3,
+);
+
 console.log("engine.test.ts PASSED");
