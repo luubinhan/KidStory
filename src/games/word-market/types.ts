@@ -39,7 +39,7 @@ export type MissionCard = {
   title: string;
   customerEmoji: string;
   story: string;
-  requiredWordIds: readonly [string, string, string];
+  requiredWordIds: readonly [string, string, string?];
   coinReward: number;
   bonusPoints: number;
   difficulty: MissionDifficulty;
