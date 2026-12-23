@@ -17,7 +17,7 @@ export const WORD_CARDS = [
   { id: "store-socks", word: "SOCKS", vietnamese: "Đôi tất", category: "store", emoji: "🧦", price: 1, value: 1 },
   { id: "store-shoes", word: "SHOES", vietnamese: "Đôi giày", category: "store", emoji: "👞", price: 2, value: 2 },
   { id: "store-bike", word: "BIKE", vietnamese: "Xe đạp", category: "store", emoji: "🚲", price: 3, value: 3 },
-  { id: "store-table", word: "TABLE", vietnamese: "Cái bàn", category: "store", emoji: "🛋️", price: 2, value: 2 },
+  { id: "store-table", word: "TABLE", vietnamese: "Cái bàn", category: "store", emoji: "🛋️", img: "https://vox-files.com/assets/file/product/main/st_stol_rozkladany_prostokatny_oak_none1.jpg", price: 2, value: 2 },
   { id: "store-camera", word: "CAMERA", vietnamese: "Máy ảnh", category: "store", emoji: "📷", price: 3, value: 3 },
   { id: "store-chair", word: "CHAIR", vietnamese: "Cái ghế", category: "store", emoji: "🪑", price: 2, value: 2 },
   { id: "store-clock", word: "CLOCK", vietnamese: "Đồng hồ", category: "store", emoji: "⏰", price: 2, value: 2 },

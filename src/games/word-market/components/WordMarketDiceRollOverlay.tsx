@@ -279,20 +279,6 @@ export function WordMarketDiceRollOverlay({
                 className="mt-10 h-6 w-48 rounded-full bg-slate-900/35 blur-md"
               />
             </div>
-
-            {/* Progress Bar */}
-            <div className="h-3 w-full max-w-sm overflow-hidden rounded-full bg-amber-100">
-              <motion.div
-                key={`bar-${rollKey}`}
-                initial={{ width: "0%" }}
-                animate={{ width: "100%" }}
-                transition={{
-                  duration: ROLL_DURATION_MS / 1000,
-                  ease: "linear",
-                }}
-                className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500"
-              />
-            </div>
           </motion.div>
         </motion.div>
       )}
