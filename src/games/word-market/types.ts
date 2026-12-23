@@ -47,14 +47,13 @@ export type MissionCard = {
 
 export type ChallengeDifficulty = "easy" | "medium" | "hard";
 
-export type GuessWordChallenge = {
+export type BuildSentenceChallenge = {
   id: string;
-  type: "guess_word";
+  type: "build_sentence";
   difficulty: ChallengeDifficulty;
-  coinReward: 1 | 2 | 3;
-  clue: string;
-  options: readonly [string, string, string, string];
-  correctAnswer: string;
+  vietnamese: string;
+  words: readonly string[];
+  rewardWordCardId: string;
 };
 
 export type FindMeaningChallenge = {
@@ -79,7 +78,7 @@ export type SpellItChallenge = {
 };
 
 export type ChallengeCard =
-  | GuessWordChallenge
+  | BuildSentenceChallenge
   | FindMeaningChallenge
   | SpellItChallenge;
 

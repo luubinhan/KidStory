@@ -362,4 +362,41 @@ assert.equal(luckySpellWon.phase, "ended");
 assert.equal(luckySpellWon.result?.reason, "collection_race");
 assert.equal(luckySpellWon.result?.winnerId, "host");
 
+// 12. Build-sentence challenge awards the reward word card on correct order (and checks collection race win)
+const beforeBuildSentence = {
+  ...initial,
+  currentTurn: "host" as const,
+  phase: "resolve_challenge" as const,
+  players: {
+    ...initial.players,
+    host: {
+      ...initial.players.host,
+      coins: 10,
+      wordCardIds: [],
+    },
+  },
+  activeChallenge: {
+    cardId: "ch-sentence-1", // "I need a hat" -> store-hat
+    answered: false,
+    submittedAnswer: null,
+    isCorrect: null,
+    coinsAwarded: 0,
+  },
+};
+const afterBuildSentenceRight = reduceWordMarket(beforeBuildSentence, "host", {
+  type: "SUBMIT_CHALLENGE",
+  answer: "I need a hat",
+});
+assert.equal(afterBuildSentenceRight.activeChallenge?.isCorrect, true);
+assert.equal(afterBuildSentenceRight.activeChallenge?.coinsAwarded, 0);
+assert.equal(afterBuildSentenceRight.players.host.coins, 10);
+assert.deepEqual(afterBuildSentenceRight.players.host.wordCardIds, ["store-hat"]);
+
+const afterBuildSentenceWrong = reduceWordMarket(beforeBuildSentence, "host", {
+  type: "SUBMIT_CHALLENGE",
+  answer: "I hat need a",
+});
+assert.equal(afterBuildSentenceWrong.activeChallenge?.isCorrect, false);
+assert.deepEqual(afterBuildSentenceWrong.players.host.wordCardIds, []);
+
 console.log("engine.test.ts PASSED");

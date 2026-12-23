@@ -578,6 +578,42 @@ export function reduceWordMarket(
       const card = CHALLENGE_CARD_MAP[state.activeChallenge.cardId];
       if (!card) return state;
 
+      if (card.type === "build_sentence") {
+        const expectedSentence = normalizeSentence(card.words.join(" "));
+        const isCorrect = normalizeSentence(intent.answer) === expectedSentence;
+        const rewardWordCard = WORD_CARD_MAP[card.rewardWordCardId];
+        const me = state.players[actorId];
+
+        let next = state;
+        if (isCorrect && rewardWordCard) {
+          next = updatePlayer(next, actorId, (p) => ({
+            ...p,
+            wordCardIds: [...p.wordCardIds, rewardWordCard.id],
+          }));
+        }
+
+        next = {
+          ...next,
+          activeChallenge: {
+            ...state.activeChallenge,
+            answered: true,
+            submittedAnswer: intent.answer.trim(),
+            isCorrect,
+            coinsAwarded: 0,
+          },
+          log: appendLog(
+            next,
+            isCorrect && rewardWordCard
+              ? `✅ ${me.name} built the sentence and received ${rewardWordCard.emoji} ${rewardWordCard.word}!`
+              : `❌ ${me.name} missed the Challenge.`,
+          ),
+        };
+
+        return isCorrect && rewardWordCard
+          ? checkCollectionRaceWin(next, actorId)
+          : next;
+      }
+
       const normalizedAnswer = intent.answer.trim().toUpperCase();
       const expected =
         card.type === "spell_it"
@@ -998,6 +1034,10 @@ function applyLuckyBoxCard(
     },
     log: appendLog(next, `🎁 Lucky Box: ${card.title} (${me.name}).`),
   };
+}
+
+function normalizeSentence(sentence: string): string {
+  return sentence.trim().replace(/\s+/g, " ").toUpperCase();
 }
 
 function hasAllCards(owned: readonly string[], needed: readonly string[]): boolean {

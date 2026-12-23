@@ -115,9 +115,9 @@ Guard order in `reduceWordMarket`:
 
 ## Challenges
 
-- Answer normalization: `trim().toUpperCase()` on both sides.
-- `spell_it` compares against `card.word`; other types compare against `card.correctAnswer`.
-- Reward: `card.coinReward`. Wrong answer: 0 coins.
+- Answer normalization: `trim().toUpperCase()` on both sides (collapsing whitespace for `build_sentence`).
+- `build_sentence` compares against `card.words.join(" ")` and awards `card.rewardWordCardId` into `wordCardIds` (0 coins, checks collection race win).
+- `spell_it` compares against `card.word`; `find_meaning` compares against `card.correctAnswer`. Both award `card.coinReward` (wrong answer: 0 coins).
 
 ## Event cards — `applyEventCard`
 
