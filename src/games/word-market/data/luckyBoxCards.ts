@@ -2,13 +2,6 @@ import type { LuckyBoxCard } from "../types";
 
 export const LUCKY_BOX_CARDS = [
   {
-    id: "lucky-01",
-    effect: "coins_1",
-    title: "Pocket Coin",
-    emoji: "🪙",
-    description: "Bạn nhận được 1 đồng may mắn!",
-  },
-  {
     id: "lucky-02",
     effect: "coins_2",
     title: "Lucky Pouch",
@@ -37,13 +30,6 @@ export const LUCKY_BOX_CARDS = [
     title: "Market Voucher",
     emoji: "🎫",
     description: "Bạn nhận được 1 phiếu mua hàng miễn phí!",
-  },
-  {
-    id: "lucky-06",
-    effect: "lose_1",
-    title: "Silly Monkey",
-    emoji: "🐒",
-    description: "Con khỉ nghịch ngợm đã lấy mất 1 đồng của bạn!",
   },
 ] as const satisfies readonly LuckyBoxCard[];
 
