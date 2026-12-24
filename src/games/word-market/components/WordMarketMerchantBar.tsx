@@ -1,22 +1,18 @@
-import { Clock, Coins, Layers, Trophy } from "lucide-react";
+import { Trophy } from "lucide-react";
 import { cn } from "@/src/lib/utils";
 import coinImg from "@/src/assets/coin.webp";
 import type { PlayerView } from "../types";
-import { getTotalCompletedSets } from "../lib/collections";
 
 type WordMarketMerchantBarProps = {
   view: PlayerView;
 };
 
-function formatTimer(seconds: number): string {
-  const mins = Math.floor(seconds / 60);
-  const secs = seconds % 60;
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-}
-
 export function WordMarketMerchantBar({ view }: WordMarketMerchantBarProps) {
-  const mySets = getTotalCompletedSets(view.me.wordCardIds);
-  const oppSets = getTotalCompletedSets(view.opponent.wordCardIds);
+  const myCompletedMissions = view.me.completedMissionIds.length;
+  const myTotalMissions = view.me.missionIds.length;
+  const oppCompletedMissions = view.opponent.completedMissionIds.length;
+  const oppTotalMissions =
+    oppCompletedMissions + view.opponent.uncompletedMissionCount;
   const isMyTurn = view.currentTurn === view.viewerId;
 
   return (
@@ -42,9 +38,8 @@ export function WordMarketMerchantBar({ view }: WordMarketMerchantBarProps) {
               </span>
             </div>
             <div className="mt-0.5 flex items-center gap-2.5 text-xs font-bold text-slate-600">
-              
               <span className="inline-flex items-center gap-0.5 text-indigo-600">
-                🎯 {mySets}/3
+                🎯 {myCompletedMissions}/{myTotalMissions}
               </span>
             </div>
           </div>
@@ -55,28 +50,17 @@ export function WordMarketMerchantBar({ view }: WordMarketMerchantBarProps) {
         </div>
       </div>
 
-      {/* Center Turn / Timer Pill */}
+      {/* Center Turn Pill */}
       <div className="flex flex-col items-center justify-center rounded-2xl border border-amber-200 bg-amber-50/90 px-4 py-2 text-center shadow-sm">
         <div className="text-xs font-extrabold uppercase tracking-wider text-amber-700">
           Turn {view.turnNumber} •{" "}
           {isMyTurn ? "Your Turn!" : `${view.opponent.name}'s Turn`}
         </div>
         <div className="mt-0.5 flex items-center gap-3 text-xs font-bold text-slate-700">
-          {view.settings.winMode === "timed" && view.remainingSeconds !== null ? (
-            <span
-              className={cn(
-                "inline-flex items-center gap-1 font-mono text-sm font-black",
-                view.remainingSeconds <= 60 ? "text-rose-600" : "text-slate-800",
-              )}
-            >
-              <Clock className="h-3.5 w-3.5" />
-              {formatTimer(view.remainingSeconds)}
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 text-amber-800">
-              <Trophy className="h-3.5 w-3.5" />
-            </span>
-          )}
+          <span className="inline-flex items-center gap-1 text-amber-800">
+            <Trophy className="h-3.5 w-3.5" />
+            Complete all missions to win
+          </span>
         </div>
       </div>
 
@@ -101,18 +85,15 @@ export function WordMarketMerchantBar({ view }: WordMarketMerchantBarProps) {
               </span>
             </div>
             <div className="mt-0.5 flex items-center gap-2.5 text-xs font-bold text-slate-600">
-              
               <span className="inline-flex items-center gap-0.5 text-indigo-600">
-                🎯 {oppSets}/3
+                🎯 {oppCompletedMissions}/{oppTotalMissions}
               </span>
             </div>
           </div>
         </div>
         <div className="inline-flex items-center gap-0.5 text-amber-600">
           <img src={coinImg} alt="coin" className="h-8 w-8 object-contain" />
-          <strong>
-            {view.opponent.coins}
-          </strong>
+          <strong>{view.opponent.coins}</strong>
         </div>
       </div>
     </div>

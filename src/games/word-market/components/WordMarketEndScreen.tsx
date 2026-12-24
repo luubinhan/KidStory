@@ -19,9 +19,7 @@ export function WordMarketEndScreen({
   const result = view.result;
   if (!result) return null;
 
-  const winner = result.winnerId
-    ? result.scores.find((s) => s.playerId === result.winnerId)
-    : null;
+  const winner = result.players.find((p) => p.playerId === result.winnerId);
   const iWon = result.winnerId === view.viewerId;
 
   return (
@@ -31,25 +29,20 @@ export function WordMarketEndScreen({
       </div>
 
       <h2 className="mt-3 text-3xl font-black text-slate-800">
-        {result.isTie
-          ? "🤝 Shared Victory!"
-          : iWon
-            ? "🎉 You Are the Master Merchant!"
-            : `🏆 ${winner?.name} Wins Word Market!`}
+        {iWon
+          ? "🎉 You Are the Master Merchant!"
+          : `🏆 ${winner?.name} Wins Word Market!`}
       </h2>
       <p className="mt-1 text-sm text-slate-500">
-        {result.reason === "collection_race"
-          ? "Victory by completing 3 Collection Sets!"
-          : "Time is up — ranked by final merchant score."}
+        Victory by completing all missions!
       </p>
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {result.scores.map((score, idx) => {
-          const isWinnerCard =
-            result.isTie || score.playerId === result.winnerId;
+        {result.players.map((summary, idx) => {
+          const isWinnerCard = summary.playerId === result.winnerId;
           return (
             <div
-              key={score.playerId}
+              key={summary.playerId}
               className={cn(
                 "rounded-2xl border-2 p-4 text-left",
                 isWinnerCard
@@ -59,45 +52,43 @@ export function WordMarketEndScreen({
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <span className="text-3xl">{score.avatar}</span>
+                  <span className="text-3xl">{summary.avatar}</span>
                   <div>
                     <p className="font-extrabold text-slate-800">
-                      {score.name}
+                      {summary.name}
                     </p>
                     <p className="text-[11px] font-bold text-slate-500">
-                      {result.isTie ? "Co-Winner" : idx === 0 ? "1st Place" : "2nd Place"}
+                      {idx === 0 ? "1st Place" : "2nd Place"}
                     </p>
                   </div>
                 </div>
                 <div className="text-right">
                   <p className="text-2xl font-black text-amber-700">
-                    {score.totalScore}
+                    {summary.completedMissions}/{summary.totalMissions}
                   </p>
                   <p className="text-[10px] font-bold uppercase text-slate-400">
-                    points
+                    missions
                   </p>
                 </div>
               </div>
 
               <div className="mt-3 space-y-1 border-t border-slate-200/80 pt-2.5 text-xs text-slate-600">
                 <div className="flex justify-between">
+                  <span>🎯 Completed Missions</span>
+                  <strong>
+                    {summary.completedMissions}/{summary.totalMissions}
+                  </strong>
+                </div>
+                <div className="flex justify-between">
                   <span className="inline-flex items-center gap-1">
                     <img src={coinImg} alt="coin" className="h-3.5 w-3.5 object-contain" />
-                    Coins ({score.coins})
+                    Coins
                   </span>
-                  <strong>+{score.coins}</strong>
+                  <strong>{summary.coins}</strong>
                 </div>
                 <div className="flex justify-between">
                   <span>🃏 Word Cards</span>
-                  <strong>+{score.cardPoints}</strong>
-                </div>
-                <div className="flex justify-between">
-                  <span>📦 Completed Sets ({score.completedSets})</span>
-                  <strong>+{score.setBonusPoints}</strong>
-                </div>
-                <div className="flex justify-between">
-                  <span>🎯 Completed Missions ({score.completedMissions})</span>
-                  <strong>+{score.missionBonusPoints}</strong>
+                  <strong>{summary.wordCardCount}</strong>
                 </div>
               </div>
             </div>

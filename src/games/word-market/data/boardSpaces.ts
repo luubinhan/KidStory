@@ -76,16 +76,16 @@ export const BOARD_SPACES = [
   { index: 7, type: "lucky_box", label: "Lucky Box", emoji: "🎁", row: 0, col: 7 },
 
   // Right edge: (1,7) -> (6,7)
-  { index: 8, type: "market", category: "restaurant", label: "Restaurant", emoji: "🍽️", image: restaurantImage, row: 1, col: 7 },
-  { index: 9, type: "market", category: "people", label: "People", emoji: "👨‍👩‍👧‍👦", image: homeImage, row: 2, col: 7 },
-  { index: 10, type: "market", category: "place", label: "Place", emoji: "🗺️", image: locationImage, row: 3, col: 7 },
+  { index: 8, type: "market", category: "people", label: "People", emoji: "👨‍👩‍👧‍👦", image: homeImage, row: 1, col: 7 },
+  { index: 9, type: "market", category: "place", label: "Place", emoji: "🗺️", image: locationImage, row: 2, col: 7 },
+  { index: 10, type: "event", label: "Event", emoji: "⚡", row: 3, col: 7 },
   { index: 11, type: "market", category: "store", label: "Store", emoji: "🛍️", image: storeImage, row: 4, col: 7 },
   { index: 12, type: "challenge", label: "Challenge", emoji: "❓", row: 5, col: 7 },
   { index: 13, type: "market", category: "school", label: "School", emoji: "📚", image: schoolImage, row: 6, col: 7 },
 
   // Bottom edge: (7,7) -> (7,0)
   { index: 14, type: "bonus", label: "Bonus", emoji: "⭐", row: 7, col: 7 },
-  { index: 15, type: "market", category: "restaurant", label: "Restaurant", emoji: "🍽️", image: restaurantImage, row: 7, col: 6 },
+  { index: 15, type: "event", label: "Event", emoji: "⚡", row: 7, col: 6 },
   { index: 16, type: "event", label: "Event", emoji: "⚡", row: 7, col: 5 },
   { index: 17, type: "market", category: "store", label: "Store", emoji: "🛍️", image: storeImage, row: 7, col: 4 },
   { index: 18, type: "market", category: "people", label: "People", emoji: "👨‍👩‍👧‍👦", image: homeImage, row: 7, col: 3 },

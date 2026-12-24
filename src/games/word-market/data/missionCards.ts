@@ -8,7 +8,6 @@ export const MISSION_CARDS = [
     story: "Đầu bếp Anna cần 3 loại trái cây ngọt lịm ở Nhà Hàng để trang trí món tráng miệng!",
     requiredWordIds: ["restaurant-cherry", "restaurant-orange", "restaurant-banana"],
     coinReward: 5,
-    bonusPoints: 3,
     difficulty: "easy",
   },
   {
@@ -18,7 +17,6 @@ export const MISSION_CARDS = [
     story: "Bé Mia muốn chọn một bộ đồ thật mát mẻ ở Cửa Hàng để đi chơi mùa hè.",
     requiredWordIds: ["store-hat", "store-t-shirt", "store-shorts"],
     coinReward: 5,
-    bonusPoints: 3,
     difficulty: "easy",
   },
   {
@@ -28,7 +26,6 @@ export const MISSION_CARDS = [
     story: "Sưu tập thẻ của những thành viên gần gũi trong gia đình để chụp ảnh kỷ niệm nhé!",
     requiredWordIds: ["people-father", "people-mother", "people-brother"],
     coinReward: 5,
-    bonusPoints: 3,
     difficulty: "easy",
   },
   {
@@ -38,7 +35,6 @@ export const MISSION_CARDS = [
     story: "Chuẩn bị 2 món đồ dùng học tập cơ bản nhất cho ngày tựu trường nào!",
     requiredWordIds: ["school-book", "school-pencil"],
     coinReward: 5,
-    bonusPoints: 3,
     difficulty: "easy",
   },
   {
@@ -48,7 +44,6 @@ export const MISSION_CARDS = [
     story: "Quầy nước ép ở Nhà Hàng đang cần những loại trái cây nhiệt đới thơm ngon nhất!",
     requiredWordIds: ["restaurant-orange", "restaurant-pineapple", "restaurant-banana"],
     coinReward: 6,
-    bonusPoints: 4,
     difficulty: "hard",
   },
   {
@@ -58,7 +53,6 @@ export const MISSION_CARDS = [
     story: "Chọn ngay 3 món phụ kiện cực chất tại Cửa Hàng để xuống phố thật phong cách!",
     requiredWordIds: ["store-sunglasses", "store-sneakers", "store-jeans"],
     coinReward: 6,
-    bonusPoints: 4,
     difficulty: "hard",
   },
   {
@@ -68,7 +62,6 @@ export const MISSION_CARDS = [
     story: "Cô Hoa cần đủ dụng cụ thủ công cho giờ học vẽ và cắt dán hôm nay.",
     requiredWordIds: ["school-crayon", "school-scissors", "school-glue"],
     coinReward: 5,
-    bonusPoints: 3,
     difficulty: "medium",
   },
   {
@@ -78,7 +71,6 @@ export const MISSION_CARDS = [
     story: "Cuối tuần nhà mình có tiệc sum họp, cùng đón ông bà và anh em họ đến chơi nhé!",
     requiredWordIds: ["people-grandfather", "people-grandmother", "people-cousin"],
     coinReward: 6,
-    bonusPoints: 4,
     difficulty: "hard",
   },
   {
@@ -88,7 +80,6 @@ export const MISSION_CARDS = [
     story: "Mang theo trái cây tươi từ Nhà Hàng và đĩa sạch từ Cửa Hàng cho buổi dã ngoại!",
     requiredWordIds: ["restaurant-cherry", "restaurant-pineapple", "store-plates"],
     coinReward: 5,
-    bonusPoints: 3,
     difficulty: "medium",
   },
   {
@@ -98,7 +89,6 @@ export const MISSION_CARDS = [
     story: "Sắm xe đạp, máy ảnh và đồng hồ tại Cửa Hàng để sẵn sàng cho chuyến phiêu lưu cuối tuần!",
     requiredWordIds: ["store-bike", "store-camera", "store-clock"],
     coinReward: 6,
-    bonusPoints: 4,
     difficulty: "hard",
   },
   {
@@ -108,7 +98,6 @@ export const MISSION_CARDS = [
     story: "Cùng chị gái ra công viên chơi, nhớ mang theo quả chuối ăn nhẹ và chiếc mũ che nắng nhé!",
     requiredWordIds: ["restaurant-banana", "store-hat", "people-sister"],
     coinReward: 5,
-    bonusPoints: 3,
     difficulty: "medium",
   },
   {
@@ -118,7 +107,6 @@ export const MISSION_CARDS = [
     story: "Sắp xếp góc học tập ngăn nắp với quyển vở, thước kẻ và chiếc cặp đi học mới.",
     requiredWordIds: ["school-notebook", "school-ruler", "school-bag"],
     coinReward: 5,
-    bonusPoints: 3,
     difficulty: "medium",
   },
   {
@@ -128,7 +116,6 @@ export const MISSION_CARDS = [
     story: "Bé Na muốn chọn chiếc váy xinh, đôi tất trắng và đôi giày đẹp ở Cửa Hàng để đi dự tiệc.",
     requiredWordIds: ["store-dress", "store-socks", "store-shoes"],
     coinReward: 5,
-    bonusPoints: 3,
     difficulty: "medium",
   },
   {
@@ -138,7 +125,6 @@ export const MISSION_CARDS = [
     story: "Trời trở lạnh rồi! Mua ngay áo khoác, quần dài và mũ lưỡi trai để giữ ấm nhé.",
     requiredWordIds: ["store-coat", "store-pants", "store-cap"],
     coinReward: 6,
-    bonusPoints: 4,
     difficulty: "hard",
   },
   {
@@ -148,7 +134,6 @@ export const MISSION_CARDS = [
     story: "Chuẩn bị chân váy, dép xỏ ngón và kính râm từ Cửa Hàng cho chuyến đi biển vui nhộn!",
     requiredWordIds: ["store-skirt", "store-flip-flops", "store-sunglasses"],
     coinReward: 6,
-    bonusPoints: 4,
     difficulty: "hard",
   },
   {
@@ -158,7 +143,6 @@ export const MISSION_CARDS = [
     story: "Sắp xếp bàn, ghế và những cái đĩa thật gọn gàng cho bữa tối ấm cúng nào!",
     requiredWordIds: ["store-table", "store-chair", "store-plates"],
     coinReward: 5,
-    bonusPoints: 3,
     difficulty: "medium",
   },
   {
@@ -168,7 +152,6 @@ export const MISSION_CARDS = [
     story: "Hôm nay cô và chú đến thăm nhà, bố mẹ đang vui vẻ ra đón khách!",
     requiredWordIds: ["people-parents", "people-aunt", "people-uncle"],
     coinReward: 5,
-    bonusPoints: 3,
     difficulty: "medium",
   },
   {
@@ -178,7 +161,6 @@ export const MISSION_CARDS = [
     story: "Cả lớp cùng chuẩn bị ghế ngồi, cặp sách và quyển sách để bắt đầu tiết học mới!",
     requiredWordIds: ["school-chair", "school-bag", "school-book"],
     coinReward: 6,
-    bonusPoints: 4,
     difficulty: "hard",
   },
   {
@@ -188,7 +170,6 @@ export const MISSION_CARDS = [
     story: "Check in những địa điểm sau",
     requiredWordIds: ["place-school", "place-park", "place-library"],
     coinReward: 6,
-    bonusPoints: 4,
     difficulty: "hard",
   },
 ] as const satisfies readonly MissionCard[];

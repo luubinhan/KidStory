@@ -24,8 +24,8 @@ UI components ──intent──▶ useWordMarketSession ──▶ reduceWordMar
 | File | Role |
 |------|------|
 | [lib/engine.ts](./lib/engine.ts) | `createInitialGameState`, `reduceWordMarket`, space/card resolution, `getEffectiveCardPrice` |
-| [lib/collections.ts](./lib/collections.ts) | Set counting (`getTotalCompletedSets`), mission checks |
-| [lib/scoring.ts](./lib/scoring.ts) | `buildGameResult`, final score + tiebreaks |
+| [lib/collections.ts](./lib/collections.ts) | Set counting (`getTotalCompletedSets`), mission checks (`areAllMissionsCompleted`) |
+| [lib/scoring.ts](./lib/scoring.ts) | `buildGameResult`, end-of-game player summaries |
 | [lib/sanitizeView.ts](./lib/sanitizeView.ts) | Authoritative state → per-player view (hides opponent mission IDs) |
 | [types.ts](./types.ts) | `AuthoritativeGameState`, `GameIntent`, `TurnPhase`, `PlayerBuffs`, … |
 | [data/boardSpaces.ts](./data/boardSpaces.ts) | 28-space board (`BOARD_SIZE`), space types, categories |
@@ -36,7 +36,6 @@ UI components ──intent──▶ useWordMarketSession ──▶ reduceWordMar
 | Name | Value | Meaning |
 |------|-------|---------|
 | `STARTING_COINS` | 10 | Coins per player at setup |
-| `WIN_SETS_TARGET` | 3 | Completed sets for collection-race win |
 | `MAX_LOG_ENTRIES` | 20 | Log is newest-first, truncated to 20 |
 | Pass/land START | +2 | Applied in `ROLL_DICE` |
 
@@ -46,7 +45,7 @@ UI components ──intent──▶ useWordMarketSession ──▶ reduceWordMar
 2. Opening roll: each player rolls 1d6. On tie, host roll is bumped `(roll % 6) + 1`. Higher roll goes first (`>=` → host).
 3. Each word category deck, challenge deck, event deck, lucky box deck shuffled independently.
 4. Both players: position 0, 10 coins, no cards, `emptyBuffs()`.
-5. `phase = "turn_roll"`, `turnNumber = 1`, `remainingSeconds = timeLimitMinutes * 60` only when `winMode === "timed"`, else `null`.
+5. `phase = "turn_roll"`, `turnNumber = 1`.
 
 ## Phase state machine
 
@@ -60,8 +59,7 @@ turn_roll ──ROLL_DICE──▶ resolveSpace(...)
    │                       └─ (unknown type) → turn_manage
 turn_manage ──END_TURN──▶ turn_roll (other player, turnNumber+1)
 
-any phase ──TIME_EXPIRED──▶ ended
-buy / trade accept ──(≥3 sets)──▶ ended
+turn_roll / turn_manage ──CLAIM_MISSION (all missions done)──▶ ended
 ```
 
 Only one of `activeMarket` / `activeChallenge` / `activeCardReveal` is non-null at a time, matching the `resolve_*` phase. All are cleared on `ended`.
@@ -71,22 +69,20 @@ Only one of `activeMarket` / `activeChallenge` / `activeCardReveal` is non-null 
 Guard order in `reduceWordMarket`:
 
 1. `phase === "ended"` → no-op for everything.
-2. `TIME_EXPIRED` → any actor, any phase (host timer sends it).
-3. `RESPOND_TRADE` → actor must be `pendingTrade.to` (can be the non-turn player).
-4. Everything else → actor must be `currentTurn`.
+2. `RESPOND_TRADE` → actor must be `pendingTrade.to` (can be the non-turn player).
+3. Everything else → actor must be `currentTurn`.
 
 | Intent | Allowed phase | Extra guards | Effect |
 |--------|---------------|--------------|--------|
 | `ROLL_DICE` | `turn_roll` | no `pendingTrade` | Roll 1d6, move `(pos + roll) % 28`, +2 coins if `pos + roll >= 28`, log, then `resolveSpace` |
-| `BUY_WORD_CARD` | `resolve_market` | card in `drawnCardIds`, enough coins at effective price | Pay, add card, consume `freeShopping` buff, return unselected cards to bottom of category deck, check race win → `turn_manage` |
+| `BUY_WORD_CARD` | `resolve_market` | card in `drawnCardIds`, enough coins at effective price | Pay, add card, consume `freeShopping` buff, return unselected cards to bottom of category deck → `turn_manage` |
 | `SKIP_MARKET` | `resolve_market` | if `endTurn`, no `pendingTrade` | Return all drawn cards to deck bottom → `turn_manage` (or if `endTurn: true`, switch `currentTurn`, `turnNumber + 1`, `phase = turn_roll`) |
-| `SUBMIT_CHALLENGE` | `resolve_challenge` | not yet `answered` | Grade answer, award coins, mark `answered` (phase unchanged) |
+| `SUBMIT_CHALLENGE` | `resolve_challenge` | not yet `answered` | Grade answer, award coins or word card, mark `answered` (phase unchanged) |
 | `CONFIRM_MODAL` | `resolve_challenge` (answered) or `resolve_card` | — | Clear active modal → `turn_manage` |
-| `CLAIM_MISSION` | `turn_roll` / `turn_manage` | mission owned, not completed, `isMissionSatisfied` | `+coinReward` now; `bonusPoints` counted at scoring |
+| `CLAIM_MISSION` | `turn_roll` / `turn_manage` | mission owned, not completed, `isMissionSatisfied` | `+coinReward`; if all missions in `missionIds` completed → `ended` |
 | `PROPOSE_TRADE` | `turn_roll` / `turn_manage` | no `pendingTrade`; non-empty; both sides own the cards + coins; all cards tradeable | Set `pendingTrade` (from current → opponent) |
 | `RESPOND_TRADE` | any (non-ended) | actor is `pendingTrade.to` | Decline or re-validate + swap; see Trading |
 | `END_TURN` | `turn_manage` | no `pendingTrade` | Switch `currentTurn`, `turnNumber + 1`, `phase = turn_roll` |
-| `TIME_EXPIRED` | any | — | `buildGameResult(..., "time_expired")`, `remainingSeconds = 0` → `ended` |
 
 ## Space resolution — `resolveSpace`
 
@@ -116,7 +112,7 @@ Guard order in `reduceWordMarket`:
 ## Challenges
 
 - Answer normalization: `trim().toUpperCase()` on both sides (collapsing whitespace for `build_sentence`).
-- `build_sentence` compares against `card.words.join(" ")` and awards `card.rewardWordCardId` into `wordCardIds` (0 coins, checks collection race win).
+- `build_sentence` compares against `card.words.join(" ")` and awards `card.rewardWordCardId` into `wordCardIds` (0 coins).
 - `spell_it` compares against `card.word`; `find_meaning` compares against `card.correctAnswer`. Both award `card.coinReward` (wrong answer: 0 coins).
 
 ## Event cards — `applyEventCard`
@@ -130,14 +126,14 @@ Guard order in `reduceWordMarket`:
 | `market_festival` | + number of completed sets |
 | `kind_neighbor` | Take 1 coin from opponent if they have any |
 | `gift_exchange` | If both players hold a tradeable card → `activeCardReveal.triggersGiftExchange = true` (UI then opens trade modal with `isGiftExchange`). Else +1 coin |
-| `build_mission_sentence` | Enters `resolve_challenge` with a word from actor's `missionIds` (prefers unowned words from uncompleted missions) and a matching `sentencePrompt`; correct sentence awards that word card for 0 coins (and checks collection race win) |
+| `build_mission_sentence` | Enters `resolve_challenge` with a word from actor's `missionIds` (prefers unowned words from uncompleted missions) and a matching `sentencePrompt`; correct sentence awards that word card for 0 coins |
 
 ## Lucky box — `applyLuckyBoxCard`
 
 | Effect | Result |
 |--------|--------|
 | `coins_1`, `coins_2` | +1, +2 |
-| `spell_mission_word` | Enters `resolve_challenge` with a word from actor's `missionIds` (prefers unowned words from uncompleted missions); correct spelling awards that word card for 0 coins (and checks collection race win) |
+| `spell_mission_word` | Enters `resolve_challenge` with a word from actor's `missionIds` (prefers unowned words from uncompleted missions); correct spelling awards that word card for 0 coins |
 | `lose_1` | −1 (floored at 0) |
 | `free_coupon` | `freeShopping` buff |
 
@@ -147,14 +143,11 @@ Guard order in `reduceWordMarket`:
 - `people` category cards are **not tradeable** (`isTradeableWordCard`).
 - Card ownership uses multiset counting (`hasAllCards` / `removeCardsOnce`), so duplicates are handled correctly.
 - On accept, everything is **re-validated**; if anything changed, the trade is dropped with a log entry.
-- On successful swap, race win is checked for proposer first, then responder.
 - Gift Exchange: the 1-for-1, no-coin shape is enforced by the UI ([components/WordMarketTradeModal.tsx](./components/WordMarketTradeModal.tsx)), not the engine. Engine only adds: decline ⇒ proposer +1 coin.
 
-## Winning and scoring
+## Winning
 
-- **Collection race:** `checkCollectionRaceWin` runs after `BUY_WORD_CARD` and accepted trades. A set = 3 **distinct** cards of one category (`floor(distinct / 3)` per category). ≥3 sets ⇒ that player wins immediately. Note: this check is not gated on `settings.winMode`, so it also ends timed games.
-- **Timed:** host-owned interval in the session decrements `remainingSeconds` every second (outside the reducer) and dispatches `TIME_EXPIRED` at ≤1.
-- **Score** (`calculatePlayerScore`): `coins + Σ card.value + 3 × completedSets + Σ mission.bonusPoints`. Tiebreak: total → completed missions → completed sets → tie.
+- **Mission set:** `checkMissionSetWin` runs after `CLAIM_MISSION`. Completing all missions in `player.missionIds` (`areAllMissionsCompleted`) immediately ends the game (`reason: "mission_set"`) with that player as `winnerId`.
 
 ## View sanitization
 

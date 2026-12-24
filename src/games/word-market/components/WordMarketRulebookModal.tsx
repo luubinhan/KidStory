@@ -31,24 +31,27 @@ export function WordMarketRulebookModal({
           <section>
             <h4 className="font-extrabold text-slate-900">1. Goal</h4>
             <p className="text-xs leading-relaxed">
-              Collect <strong>3 Collection Sets</strong> first (Collection Race),
-              or earn the highest total score before time runs out (Timed Match)!
+              Be the first merchant to complete all of your{" "}
+              <strong>Secret Missions</strong>!
             </p>
           </section>
 
           <section>
             <h4 className="font-extrabold text-slate-900">
-              2. Collection Sets & Secret Missions
+              2. Secret Missions
             </h4>
             <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed">
               <li>
-                <strong>1 Collection Set</strong> = 3 <em>different</em> Word
-                Cards from the same market district (+3 bonus points).
+                <strong>Mission Cards</strong> are private! Each player starts
+                with 2 missions.
               </li>
               <li>
-                <strong>Mission Cards</strong> are private! Collect all 3
-                required words and click <strong>Claim Mission</strong> for bonus
-                coins & points. A Word Card can count toward multiple missions.
+                Collect all required Word Cards for a mission and click{" "}
+                <strong>Claim Mission Reward</strong> to earn bonus coins. A
+                Word Card can count toward multiple missions.
+              </li>
+              <li>
+                Claiming your final mission immediately wins the game!
               </li>
             </ul>
           </section>
@@ -62,16 +65,6 @@ export function WordMarketRulebookModal({
               <li>⚡ <strong>Event / 🎁 Lucky Box:</strong> Random surprises & helpful coupons!</li>
               <li>⭐ <strong>Bonus:</strong> +2 free coins!</li>
             </ul>
-          </section>
-
-          <section>
-            <h4 className="font-extrabold text-slate-900">4. Scoring</h4>
-            <p className="text-xs leading-relaxed">
-              Each coin = <strong>1 pt</strong> • Each Word Card = printed value
-              (<strong>1–3 pts</strong>) • Each Collection Set ={" "}
-              <strong>+3 pts</strong> • Each Completed Mission ={" "}
-              <strong>+3–4 pts</strong>.
-            </p>
           </section>
         </div>
 

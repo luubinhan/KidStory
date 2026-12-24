@@ -1,88 +1,39 @@
-import { MISSION_CARD_MAP } from "../data/missionCards";
-import { WORD_CARD_MAP } from "../data/wordCards";
-import type { GameResult, PlayerId, PlayerScoreBreakdown, PlayerState } from "../types";
-import { getTotalCompletedSets } from "./collections";
+import type {
+  GameResult,
+  PlayerId,
+  PlayerResultSummary,
+  PlayerState,
+} from "../types";
 
-export function calculatePlayerScore(player: PlayerState): PlayerScoreBreakdown {
-  const cardPoints = player.wordCardIds.reduce((sum, id) => {
-    const card = WORD_CARD_MAP[id];
-    return sum + (card ? card.value : 0);
-  }, 0);
-
-  const completedSets = getTotalCompletedSets(player.wordCardIds);
-  const setBonusPoints = completedSets * 3;
-
-  const missionBonusPoints = player.completedMissionIds.reduce((sum, id) => {
-    const mission = MISSION_CARD_MAP[id];
-    return sum + (mission ? mission.bonusPoints : 0);
-  }, 0);
-
-  const totalScore =
-    player.coins + cardPoints + setBonusPoints + missionBonusPoints;
-
+export function buildPlayerResultSummary(
+  player: PlayerState,
+): PlayerResultSummary {
   return {
     playerId: player.id,
     name: player.name,
     avatar: player.avatar,
     coins: player.coins,
-    cardPoints,
-    completedSets,
-    setBonusPoints,
+    wordCardCount: player.wordCardIds.length,
     completedMissions: player.completedMissionIds.length,
-    missionBonusPoints,
-    totalScore,
+    totalMissions: player.missionIds.length,
   };
 }
 
 export function buildGameResult(
   players: Record<PlayerId, PlayerState>,
-  reason: "collection_race" | "time_expired",
-  raceWinnerId?: PlayerId,
+  winnerId: PlayerId,
 ): GameResult {
-  const hostScore = calculatePlayerScore(players.host);
-  const guestScore = calculatePlayerScore(players.guest);
+  const hostSummary = buildPlayerResultSummary(players.host);
+  const guestSummary = buildPlayerResultSummary(players.guest);
 
-  const ordered: [PlayerScoreBreakdown, PlayerScoreBreakdown] =
-    compareScores(hostScore, guestScore) >= 0
-      ? [hostScore, guestScore]
-      : [guestScore, hostScore];
-
-  if (reason === "collection_race" && raceWinnerId) {
-    const winnerFirst: [PlayerScoreBreakdown, PlayerScoreBreakdown] =
-      raceWinnerId === "host" ? [hostScore, guestScore] : [guestScore, hostScore];
-    return {
-      reason,
-      winnerId: raceWinnerId,
-      isTie: false,
-      scores: winnerFirst,
-    };
-  }
-
-  const cmp = compareScores(hostScore, guestScore);
-  if (cmp === 0) {
-    return {
-      reason,
-      winnerId: null,
-      isTie: true,
-      scores: ordered,
-    };
-  }
+  const ordered: [PlayerResultSummary, PlayerResultSummary] =
+    winnerId === "host"
+      ? [hostSummary, guestSummary]
+      : [guestSummary, hostSummary];
 
   return {
-    reason,
-    winnerId: cmp > 0 ? "host" : "guest",
-    isTie: false,
-    scores: ordered,
+    reason: "mission_set",
+    winnerId,
+    players: ordered,
   };
-}
-
-function compareScores(a: PlayerScoreBreakdown, b: PlayerScoreBreakdown): number {
-  if (a.totalScore !== b.totalScore) return a.totalScore - b.totalScore;
-  if (a.completedMissions !== b.completedMissions) {
-    return a.completedMissions - b.completedMissions;
-  }
-  if (a.completedSets !== b.completedSets) {
-    return a.completedSets - b.completedSets;
-  }
-  return 0;
 }

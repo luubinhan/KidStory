@@ -7,7 +7,6 @@ const state = createInitialGameState({
   hostAvatar: "🦊",
   guestName: "Binh",
   guestAvatar: "🐰",
-  settings: { winMode: "timed", timeLimitMinutes: 10 },
 });
 
 const guestView = sanitizeView(state, "guest");

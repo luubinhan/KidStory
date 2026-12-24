@@ -2,7 +2,7 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import { Copy, Globe, Link2, Play, Smartphone, Users, Wifi } from "lucide-react";
 import { cn } from "@/src/lib/utils";
-import type { GameSettings, PlayerId } from "../types";
+import type { PlayerId } from "../types";
 import { buildInviteUrl, normalizeRoomCode } from "../lib/roomCode";
 import {
   AVATAR_CHOICES,
@@ -17,15 +17,12 @@ type WordMarketLobbyProps = {
   roomCode: string;
   myProfile: MerchantProfile;
   opponentProfile: MerchantProfile | null;
-  settings: GameSettings;
   onUpdateProfile: (profile: MerchantProfile) => void;
-  onUpdateSettings: (settings: GameSettings) => void;
-  onCreateRoom: (profile: MerchantProfile, settings: GameSettings) => void;
+  onCreateRoom: (profile: MerchantProfile) => void;
   onJoinRoom: (roomCode: string, profile: MerchantProfile) => void;
   onStartLocalGame: (
     player1: MerchantProfile,
     player2: MerchantProfile,
-    settings: GameSettings,
   ) => void;
   onStartGame: () => void;
   onLeaveRoom: () => void;
@@ -38,9 +35,7 @@ export function WordMarketLobby({
   roomCode,
   myProfile,
   opponentProfile,
-  settings,
   onUpdateProfile,
-  onUpdateSettings,
   onCreateRoom,
   onJoinRoom,
   onStartLocalGame,
@@ -155,16 +150,9 @@ export function WordMarketLobby({
           </div>
         </div>
 
-        {role === "host" && (
-          <WinModePicker settings={settings} onChange={onUpdateSettings} />
-        )}
-
         {role === "guest" && (
           <div className="mb-6 rounded-2xl bg-sky-50 p-3 text-center text-sm font-semibold text-sky-800">
-            Mode:{" "}
-            {settings.winMode === "collection_race"
-              ? "🏆 Collection Race (First to 3 Sets)"
-              : `⏰ Timed Match (${settings.timeLimitMinutes} min)`}
+            🎯 Complete all of your missions to win!
             <p className="mt-1 text-xs font-normal text-sky-600">
               Waiting for Host to start the game...
             </p>
@@ -208,8 +196,8 @@ export function WordMarketLobby({
             🏪 WORD MARKET
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Collect English word sets, complete secret customer missions, and
-            trade with your friend!
+            Collect English word cards, complete your secret customer missions,
+            and trade with your friend!
           </p>
         </div>
 
@@ -315,11 +303,9 @@ export function WordMarketLobby({
               </div>
             </div>
 
-            <WinModePicker settings={settings} onChange={onUpdateSettings} />
-
             <button
               type="button"
-              onClick={() => onStartLocalGame(player1, player2, settings)}
+              onClick={() => onStartLocalGame(player1, player2)}
               className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-5 py-3.5 text-base font-extrabold text-white shadow-md transition hover:bg-emerald-600"
             >
               <Play className="h-5 w-5 fill-current" />
@@ -382,7 +368,7 @@ export function WordMarketLobby({
                 </div>
                 <button
                   type="button"
-                  onClick={() => onCreateRoom(myProfile, settings)}
+                  onClick={() => onCreateRoom(myProfile)}
                   className="mt-4 w-full cursor-pointer rounded-xl bg-amber-500 px-4 py-3 text-sm font-extrabold text-white shadow-sm hover:bg-amber-600"
                 >
                   Create
@@ -418,71 +404,6 @@ export function WordMarketLobby({
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-function WinModePicker({
-  settings,
-  onChange,
-}: {
-  settings: GameSettings;
-  onChange: (settings: GameSettings) => void;
-}) {
-  return (
-    <div className="mb-5 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-      <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-        Winning Mode
-      </p>
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={() => onChange({ ...settings, winMode: "collection_race" })}
-          className={cn(
-            "rounded-xl cursor-pointer border-2 p-2.5 text-left text-xs font-bold transition",
-            settings.winMode === "collection_race"
-              ? "border-amber-500 bg-amber-50 text-amber-900"
-              : "border-slate-200 bg-white text-slate-600 hover:border-slate-300",
-          )}
-        >
-          <div>🏆 Collection Race</div>
-        </button>
-        <button
-          type="button"
-          onClick={() => onChange({ ...settings, winMode: "timed" })}
-          className={cn(
-            "rounded-xl cursor-pointer border-2 p-2.5 text-left text-xs font-bold transition",
-            settings.winMode === "timed"
-              ? "border-amber-500 bg-amber-50 text-amber-900"
-              : "border-slate-200 bg-white text-slate-600 hover:border-slate-300",
-          )}
-        >
-          <div>⏰ Timed Match</div>
-        </button>
-      </div>
-
-      {settings.winMode === "timed" && (
-        <div className="mt-3 flex items-center gap-2">
-          <span className="text-xs font-semibold text-slate-600">
-            Duration:
-          </span>
-          {([10, 15, 20] as const).map((mins) => (
-            <button
-              key={mins}
-              type="button"
-              onClick={() => onChange({ ...settings, timeLimitMinutes: mins })}
-              className={cn(
-                "rounded-lg cursor-pointer px-3 py-1 text-xs font-bold",
-                settings.timeLimitMinutes === mins
-                  ? "bg-amber-500 text-white"
-                  : "border border-slate-200 bg-white text-slate-600",
-              )}
-            >
-              {mins} min
-            </button>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

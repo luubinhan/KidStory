@@ -41,7 +41,6 @@ export type MissionCard = {
   story: string;
   requiredWordIds: readonly [string, string, string?];
   coinReward: number;
-  bonusPoints: number;
   difficulty: MissionDifficulty;
 };
 
@@ -115,13 +114,6 @@ export type LuckyBoxCard = {
   description: string;
 };
 
-export type WinMode = "collection_race" | "timed";
-
-export type GameSettings = {
-  winMode: WinMode;
-  timeLimitMinutes: 10 | 15 | 20;
-};
-
 export type PlayerBuffs = {
   freeShopping: boolean;
 };
@@ -191,28 +183,23 @@ export type ActivityLogEntry = {
   text: string;
 };
 
-export type PlayerScoreBreakdown = {
+export type PlayerResultSummary = {
   playerId: PlayerId;
   name: string;
   avatar: string;
   coins: number;
-  cardPoints: number;
-  completedSets: number;
-  setBonusPoints: number;
+  wordCardCount: number;
   completedMissions: number;
-  missionBonusPoints: number;
-  totalScore: number;
+  totalMissions: number;
 };
 
 export type GameResult = {
-  reason: "collection_race" | "time_expired";
-  winnerId: PlayerId | null;
-  isTie: boolean;
-  scores: readonly [PlayerScoreBreakdown, PlayerScoreBreakdown];
+  reason: "mission_set";
+  winnerId: PlayerId;
+  players: readonly [PlayerResultSummary, PlayerResultSummary];
 };
 
 export type AuthoritativeGameState = {
-  settings: GameSettings;
   phase: TurnPhase;
   currentTurn: PlayerId;
   turnNumber: number;
@@ -229,7 +216,6 @@ export type AuthoritativeGameState = {
   activeChallenge: ActiveChallengeState | null;
   activeCardReveal: ActiveCardReveal | null;
   pendingTrade: TradeOffer | null;
-  remainingSeconds: number | null;
   log: ActivityLogEntry[];
   result: GameResult | null;
 };
@@ -248,7 +234,6 @@ export type PublicOpponentState = {
 
 export type PlayerView = {
   viewerId: PlayerId;
-  settings: GameSettings;
   phase: TurnPhase;
   currentTurn: PlayerId;
   turnNumber: number;
@@ -260,7 +245,6 @@ export type PlayerView = {
   activeChallenge: ActiveChallengeState | null;
   activeCardReveal: ActiveCardReveal | null;
   pendingTrade: TradeOffer | null;
-  remainingSeconds: number | null;
   log: ActivityLogEntry[];
   result: GameResult | null;
 };
@@ -281,12 +265,11 @@ export type GameIntent =
       isGiftExchange?: boolean;
     }
   | { type: "RESPOND_TRADE"; accept: boolean }
-  | { type: "END_TURN" }
-  | { type: "TIME_EXPIRED" };
+  | { type: "END_TURN" };
 
 export type PeerMessage =
   | { type: "HELLO"; name: string; avatar: string }
-  | { type: "LOBBY_STATE"; hostName: string; hostAvatar: string; settings: GameSettings }
+  | { type: "LOBBY_STATE"; hostName: string; hostAvatar: string }
   | { type: "INTENT"; intent: GameIntent }
   | { type: "VIEW"; view: PlayerView }
   | { type: "ERROR"; message: string };

@@ -14,7 +14,6 @@ export function sanitizeView(
 
   return {
     viewerId,
-    settings: state.settings,
     phase: state.phase,
     currentTurn: state.currentTurn,
     turnNumber: state.turnNumber,
@@ -76,7 +75,6 @@ export function sanitizeView(
           requestedCardIds: [...state.pendingTrade.requestedCardIds],
         }
       : null,
-    remainingSeconds: state.remainingSeconds,
     log: [...state.log],
     result: state.result,
   };

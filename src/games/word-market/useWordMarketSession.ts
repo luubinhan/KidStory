@@ -4,7 +4,6 @@ import { playCelebrationSound } from "@/src/lib/gameCelebrationSound";
 import type {
   AuthoritativeGameState,
   GameIntent,
-  GameSettings,
   PeerMessage,
   PlayerId,
   PlayerView,
@@ -69,10 +68,6 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
   const [opponentProfile, setOpponentProfile] = useState<MerchantProfile | null>(
     null,
   );
-  const [settings, setSettings] = useState<GameSettings>({
-    winMode: "collection_race",
-    timeLimitMinutes: 15,
-  });
 
   const [view, setView] = useState<PlayerView | null>(null);
   const [authState, setAuthState] = useState<AuthoritativeGameState | null>(
@@ -84,13 +79,11 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
   const authStateRef = useRef<AuthoritativeGameState | null>(authState);
   const myProfileRef = useRef(myProfile);
   const opponentProfileRef = useRef(opponentProfile);
-  const settingsRef = useRef(settings);
   const isLocalModeRef = useRef(isLocalMode);
 
   authStateRef.current = authState;
   myProfileRef.current = myProfile;
   opponentProfileRef.current = opponentProfile;
-  settingsRef.current = settings;
   isLocalModeRef.current = isLocalMode;
 
   const cleanupTransports = useCallback(() => {
@@ -159,7 +152,6 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
             type: "LOBBY_STATE",
             hostName: myProfileRef.current.name.trim() || "Merchant 1",
             hostAvatar: myProfileRef.current.avatar,
-            settings: settingsRef.current,
           });
         }
         return;
@@ -181,7 +173,6 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
   const handleGuestIncoming = useCallback((msg: PeerMessage) => {
     if (msg.type === "LOBBY_STATE") {
       setOpponentProfile({ name: msg.hostName, avatar: msg.hostAvatar });
-      setSettings(msg.settings);
       setStatus("connected");
       return;
     }
@@ -209,7 +200,7 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
   }, [reportOnlineError, roomCode]);
 
   const createRoom = useCallback(
-    (profile: MerchantProfile, initialSettings: GameSettings) => {
+    (profile: MerchantProfile) => {
       cleanupTransports();
       isLocalModeRef.current = false;
       setIsLocalMode(false);
@@ -218,7 +209,6 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
         avatar: profile.avatar,
       };
       setMyProfile(cleanedProfile);
-      setSettings(initialSettings);
       setOpponentProfile(null);
       setAuthState(null);
       authStateRef.current = null;
@@ -240,7 +230,6 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
             type: "LOBBY_STATE",
             hostName: cleanedProfile.name,
             hostAvatar: cleanedProfile.avatar,
-            settings: settingsRef.current,
           });
         },
         onGuestDisconnected: () => {
@@ -316,23 +305,10 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
     [cleanupTransports, handleGuestIncoming, reportOnlineError],
   );
 
-  const updateHostSettings = useCallback((nextSettings: GameSettings) => {
-    setSettings(nextSettings);
-    if (hostTransportRef.current && !authStateRef.current) {
-      hostTransportRef.current.sendToGuest({
-        type: "LOBBY_STATE",
-        hostName: myProfileRef.current.name.trim() || "Merchant 1",
-        hostAvatar: myProfileRef.current.avatar,
-        settings: nextSettings,
-      });
-    }
-  }, []);
-
   const startLocalGame = useCallback(
     (
       player1: MerchantProfile,
       player2: MerchantProfile,
-      localSettings: GameSettings,
     ) => {
       cleanupTransports();
       const p1 = {
@@ -353,14 +329,12 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
       setRoomCode("");
       setMyProfile(p1);
       setOpponentProfile(p2);
-      setSettings(localSettings);
 
       const initial = createInitialGameState({
         hostName: p1.name,
         hostAvatar: p1.avatar,
         guestName: p2.name,
         guestAvatar: p2.avatar,
-        settings: localSettings,
       });
       authStateRef.current = initial;
       setAuthState(initial);
@@ -374,7 +348,6 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
       startLocalGame(
         myProfileRef.current,
         opponentProfileRef.current,
-        settingsRef.current,
       );
       return;
     }
@@ -422,7 +395,6 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
         hostAvatar: myProfileRef.current.avatar,
         guestName: opponentProfileRef.current.name,
         guestAvatar: opponentProfileRef.current.avatar,
-        settings: settingsRef.current,
       });
       const sent = broadcastState(initial);
       if (!sent) {
@@ -520,38 +492,6 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
     setView(null);
   }, [cleanupTransports]);
 
-  // Host-owned countdown timer for Timed Match mode
-  useEffect(() => {
-    if (
-      role !== "host" ||
-      !view ||
-      view.phase === "ended" ||
-      view.settings.winMode !== "timed"
-    ) {
-      return;
-    }
-
-    const interval = window.setInterval(() => {
-      const current = authStateRef.current;
-      if (!current || current.phase === "ended" || current.remainingSeconds === null) {
-        return;
-      }
-      if (current.remainingSeconds <= 1) {
-        const ended = reduceWordMarket(current, "host", { type: "TIME_EXPIRED" });
-        broadcastState(ended);
-        playCelebrationSound();
-      } else {
-        const ticked: AuthoritativeGameState = {
-          ...current,
-          remainingSeconds: current.remainingSeconds - 1,
-        };
-        broadcastState(ticked);
-      }
-    }, 1000);
-
-    return () => window.clearInterval(interval);
-  }, [broadcastState, role, view?.phase, view?.settings.winMode]);
-
   return {
     role,
     isLocalMode,
@@ -563,8 +503,6 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
     myProfile,
     setMyProfile,
     opponentProfile,
-    settings,
-    updateHostSettings,
     view,
     createRoom,
     joinRoom,

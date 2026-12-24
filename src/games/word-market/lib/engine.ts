@@ -12,18 +12,20 @@ import {
 import type {
   AuthoritativeGameState,
   GameIntent,
-  GameSettings,
   MarketCategory,
   PlayerBuffs,
   PlayerId,
   PlayerState,
   SentencePrompt,
 } from "../types";
-import { getTotalCompletedSets, isMissionSatisfied } from "./collections";
+import {
+  areAllMissionsCompleted,
+  getTotalCompletedSets,
+  isMissionSatisfied,
+} from "./collections";
 import { buildGameResult } from "./scoring";
 
 const STARTING_COINS = 10;
-const WIN_SETS_TARGET = 3;
 const MAX_LOG_ENTRIES = 20;
 
 export function emptyBuffs(): PlayerBuffs {
@@ -73,7 +75,6 @@ export function createInitialGameState(params: {
   hostAvatar: string;
   guestName: string;
   guestAvatar: string;
-  settings: GameSettings;
   rng?: () => number;
 }): AuthoritativeGameState {
   const rng = params.rng ?? Math.random;
@@ -93,7 +94,6 @@ export function createInitialGameState(params: {
     firstTurn === "host" ? params.hostName : params.guestName;
 
   return {
-    settings: params.settings,
     phase: "turn_roll",
     currentTurn: firstTurn,
     turnNumber: 1,
@@ -148,10 +148,6 @@ export function createInitialGameState(params: {
     activeChallenge: null,
     activeCardReveal: null,
     pendingTrade: null,
-    remainingSeconds:
-      params.settings.winMode === "timed"
-        ? params.settings.timeLimitMinutes * 60
-        : null,
     log: [
       {
         id: "init-1",
@@ -186,17 +182,12 @@ function drawFromDeck(
   return { drawn, nextDeck: working };
 }
 
-function checkCollectionRaceWin(
+function checkMissionSetWin(
   state: AuthoritativeGameState,
   candidateId: PlayerId,
 ): AuthoritativeGameState {
-  const sets = getTotalCompletedSets(state.players[candidateId].wordCardIds);
-  if (sets >= WIN_SETS_TARGET) {
-    const result = buildGameResult(
-      state.players,
-      "collection_race",
-      candidateId,
-    );
+  if (areAllMissionsCompleted(state.players[candidateId])) {
+    const result = buildGameResult(state.players, candidateId);
     return {
       ...state,
       phase: "ended",
@@ -207,7 +198,7 @@ function checkCollectionRaceWin(
       result,
       log: appendLog(
         state,
-        `🏆 ${state.players[candidateId].name} completed 3 Collection Sets and won Word Market!`,
+        `🏆 ${state.players[candidateId].name} completed all missions and won Word Market!`,
       ),
     };
   }
@@ -235,21 +226,6 @@ export function reduceWordMarket(
   rng: () => number = Math.random,
 ): AuthoritativeGameState {
   if (state.phase === "ended") return state;
-
-  if (intent.type === "TIME_EXPIRED") {
-    const result = buildGameResult(state.players, "time_expired");
-    return {
-      ...state,
-      phase: "ended",
-      remainingSeconds: 0,
-      activeMarket: null,
-      activeChallenge: null,
-      activeCardReveal: null,
-      pendingTrade: null,
-      result,
-      log: appendLog(state, "⏰ Time is up! Calculating final merchant scores..."),
-    };
-  }
 
   if (intent.type === "RESPOND_TRADE") {
     const trade = state.pendingTrade;
@@ -307,7 +283,7 @@ export function reduceWordMarket(
       ...trade.offeredCardIds,
     ];
 
-    let next: AuthoritativeGameState = {
+    return {
       ...state,
       pendingTrade: null,
       players: {
@@ -334,12 +310,6 @@ export function reduceWordMarket(
         `🤝 Trade accepted between ${fromPlayer.name} and ${toPlayer.name}!`,
       ),
     };
-
-    next = checkCollectionRaceWin(next, trade.from);
-    if (next.phase !== "ended") {
-      next = checkCollectionRaceWin(next, trade.to);
-    }
-    return next;
   }
 
   // All other intents require actor to be the current turn player
@@ -412,19 +382,21 @@ export function reduceWordMarket(
       const mission = MISSION_CARD_MAP[intent.missionId];
       if (!mission) return state;
 
-      const next = updatePlayer(state, actorId, (p) => ({
+      let next = updatePlayer(state, actorId, (p) => ({
         ...p,
         coins: p.coins + mission.coinReward,
         completedMissionIds: [...p.completedMissionIds, mission.id],
       }));
 
-      return {
+      next = {
         ...next,
         log: appendLog(
           next,
-          `🎯 ${me.name} completed mission "${mission.title}" (+${mission.coinReward} coins, +${mission.bonusPoints} pts)!`,
+          `🎯 ${me.name} completed mission "${mission.title}" (+${mission.coinReward} coins)!`,
         ),
       };
+
+      return checkMissionSetWin(next, actorId);
     }
 
     case "ROLL_DICE": {
@@ -494,7 +466,7 @@ export function reduceWordMarket(
         ),
       };
 
-      return checkCollectionRaceWin(next, actorId);
+      return next;
     }
 
     case "SKIP_MARKET": {
@@ -580,7 +552,7 @@ export function reduceWordMarket(
           ),
         };
 
-        return isCorrect ? checkCollectionRaceWin(next, actorId) : next;
+        return next;
       }
 
       if (state.activeChallenge.rewardWordCardId) {
@@ -616,7 +588,7 @@ export function reduceWordMarket(
           ),
         };
 
-        return isCorrect ? checkCollectionRaceWin(next, actorId) : next;
+        return next;
       }
 
       const card = CHALLENGE_CARD_MAP[state.activeChallenge.cardId];
@@ -653,9 +625,7 @@ export function reduceWordMarket(
           ),
         };
 
-        return isCorrect && rewardWordCard
-          ? checkCollectionRaceWin(next, actorId)
-          : next;
+        return next;
       }
 
       const normalizedAnswer = intent.answer.trim().toUpperCase();

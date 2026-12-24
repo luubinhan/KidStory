@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {
+  areAllMissionsCompleted,
   getClaimableMissionIds,
   getCompletedSetsByCategory,
   getTotalCompletedSets,
@@ -74,5 +75,28 @@ const placeSets = getCompletedSetsByCategory([
 ]);
 assert.equal(placeSets.place, 1);
 assert.equal(getTotalCompletedSets(["place-school", "place-hospital", "place-park"]), 1);
+
+// Mission set completion check
+assert.equal(
+  areAllMissionsCompleted({
+    missionIds: ["mission-01", "mission-02"],
+    completedMissionIds: ["mission-01"],
+  }),
+  false,
+);
+assert.equal(
+  areAllMissionsCompleted({
+    missionIds: ["mission-01", "mission-02"],
+    completedMissionIds: ["mission-01", "mission-02"],
+  }),
+  true,
+);
+assert.equal(
+  areAllMissionsCompleted({
+    missionIds: [],
+    completedMissionIds: [],
+  }),
+  false,
+);
 
 console.log("collections.test.ts PASSED");

@@ -73,3 +73,11 @@ export function getClaimableMissionIds(player: Pick<PlayerState, "wordCardIds" |
     (id) => !completed.has(id) && isMissionSatisfied(player.wordCardIds, id),
   );
 }
+
+export function areAllMissionsCompleted(
+  player: Pick<PlayerState, "missionIds" | "completedMissionIds">,
+): boolean {
+  if (player.missionIds.length === 0) return false;
+  const completed = new Set(player.completedMissionIds);
+  return player.missionIds.every((id) => completed.has(id));
+}

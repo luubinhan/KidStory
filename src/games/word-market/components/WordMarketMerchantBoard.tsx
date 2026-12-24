@@ -117,7 +117,6 @@ export function WordMarketMerchantBoard({
                   <span className="inline-flex shrink-0 items-center gap-0.5 rounded-lg bg-white px-2 py-0.5 text-[14px] font-extrabold text-amber-700 shadow-xs">
                     +{mission.coinReward}
                     <img src={coinImg} alt="coin" className="h-3 w-3 object-contain" />
-                    <span className="ml-0.5">+{mission.bonusPoints}pt</span>
                   </span>
                 </div>
 

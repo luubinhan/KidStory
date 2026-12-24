@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { BOARD_SIZE } from "../data/boardSpaces";
 import { MISSION_CARD_MAP } from "../data/missionCards";
-import { WORD_CARD_MAP } from "../data/wordCards";
 import { createInitialGameState, getEffectiveCardPrice, reduceWordMarket } from "./engine";
 
 function fixedRng(values: number[]): () => number {
@@ -19,7 +18,6 @@ const initial = createInitialGameState({
   hostAvatar: "🦊",
   guestName: "Binh",
   guestAvatar: "🐰",
-  settings: { winMode: "collection_race", timeLimitMinutes: 15 },
   rng: fixedRng([0.5, 0.2, 0.8, 0.1]),
 });
 
@@ -188,8 +186,8 @@ const blockedRequest = reduceWordMarket(peopleTradeReady, "host", {
 });
 assert.equal(blockedRequest.pendingTrade, null);
 
-// 8. Collection Race win when completing 3rd set
-const almostWon = {
+// 8. Completing 3 collection sets does NOT end the game; completing all missions wins
+const threeSetsNotWin = {
   ...initial,
   currentTurn: "host" as const,
   phase: "resolve_market" as const,
@@ -198,6 +196,8 @@ const almostWon = {
     host: {
       ...initial.players.host,
       coins: 10,
+      missionIds: ["mission-01", "mission-04"],
+      completedMissionIds: [],
       wordCardIds: [
         "restaurant-cherry",
         "restaurant-banana",
@@ -215,13 +215,46 @@ const almostWon = {
     drawnCardIds: ["people-brother", "people-sister", "people-cousin"],
   },
 };
-const won = reduceWordMarket(almostWon, "host", {
+const boughtThirdSet = reduceWordMarket(threeSetsNotWin, "host", {
   type: "BUY_WORD_CARD",
   cardId: "people-brother",
 });
-assert.equal(won.phase, "ended");
-assert.equal(won.result?.reason, "collection_race");
-assert.equal(won.result?.winnerId, "host");
+assert.equal(boughtThirdSet.phase, "turn_manage");
+assert.equal(boughtThirdSet.result, null);
+
+// Claiming first mission awards coins and keeps playing
+const claimedFirst = reduceWordMarket(boughtThirdSet, "host", {
+  type: "CLAIM_MISSION",
+  missionId: "mission-01",
+});
+assert.equal(claimedFirst.phase, "turn_manage");
+assert.equal(claimedFirst.result, null);
+assert.deepEqual(claimedFirst.players.host.completedMissionIds, ["mission-01"]);
+
+// Claiming final mission immediately wins with reason "mission_set"
+const readyForFinalMission = {
+  ...claimedFirst,
+  players: {
+    ...claimedFirst.players,
+    host: {
+      ...claimedFirst.players.host,
+      wordCardIds: [
+        ...claimedFirst.players.host.wordCardIds,
+        "school-book",
+        "school-pencil",
+      ],
+    },
+  },
+};
+const wonByMissions = reduceWordMarket(readyForFinalMission, "host", {
+  type: "CLAIM_MISSION",
+  missionId: "mission-04",
+});
+assert.equal(wonByMissions.phase, "ended");
+assert.equal(wonByMissions.result?.reason, "mission_set");
+assert.equal(wonByMissions.result?.winnerId, "host");
+assert.equal(wonByMissions.result?.players[0].playerId, "host");
+assert.equal(wonByMissions.result?.players[0].completedMissions, 2);
 
 // 9. Landing on former Delivery space (index 10) resolves as Place market
 const beforePlace = {
@@ -325,44 +358,7 @@ assert.equal(
   false,
 );
 
-// Winning collection race via Lucky Box spell_mission_word
-const luckySpellWinSetup = {
-  ...beforeLuckySpell,
-  phase: "resolve_challenge" as const,
-  players: {
-    ...beforeLuckySpell.players,
-    host: {
-      ...beforeLuckySpell.players.host,
-      wordCardIds: [
-        "restaurant-cherry",
-        "restaurant-banana",
-        "restaurant-orange",
-        "store-hat",
-        "store-shorts",
-        "people-father",
-        "people-mother",
-        "people-brother",
-      ],
-    },
-  },
-  activeChallenge: {
-    cardId: "lucky-04",
-    rewardWordCardId: "store-t-shirt",
-    answered: false,
-    submittedAnswer: null,
-    isCorrect: null,
-    coinsAwarded: 0,
-  },
-};
-const luckySpellWon = reduceWordMarket(luckySpellWinSetup, "host", {
-  type: "SUBMIT_CHALLENGE",
-  answer: WORD_CARD_MAP["store-t-shirt"].word,
-});
-assert.equal(luckySpellWon.phase, "ended");
-assert.equal(luckySpellWon.result?.reason, "collection_race");
-assert.equal(luckySpellWon.result?.winnerId, "host");
-
-// 12. Build-sentence challenge awards the reward word card on correct order (and checks collection race win)
+// 12. Build-sentence challenge awards the reward word card on correct order
 const beforeBuildSentence = {
   ...initial,
   currentTurn: "host" as const,
@@ -471,33 +467,5 @@ assert.equal(
   afterEventSentenceWrong.players.host.wordCardIds.includes("store-t-shirt"),
   false,
 );
-
-// Winning collection race via Event build_mission_sentence
-const eventSentenceWinSetup = {
-  ...landedOnEventSentence,
-  players: {
-    ...landedOnEventSentence.players,
-    host: {
-      ...landedOnEventSentence.players.host,
-      wordCardIds: [
-        "restaurant-cherry",
-        "restaurant-banana",
-        "restaurant-orange",
-        "store-hat",
-        "store-shorts",
-        "people-father",
-        "people-mother",
-        "people-brother",
-      ],
-    },
-  },
-};
-const eventSentenceWon = reduceWordMarket(eventSentenceWinSetup, "host", {
-  type: "SUBMIT_CHALLENGE",
-  answer: expectedEventSentence,
-});
-assert.equal(eventSentenceWon.phase, "ended");
-assert.equal(eventSentenceWon.result?.reason, "collection_race");
-assert.equal(eventSentenceWon.result?.winnerId, "host");
 
 console.log("engine.test.ts PASSED");

@@ -148,9 +148,7 @@ export default function WordMarketGamePage() {
             roomCode={session.roomCode}
             myProfile={session.myProfile}
             opponentProfile={session.opponentProfile}
-            settings={session.settings}
             onUpdateProfile={session.setMyProfile}
-            onUpdateSettings={session.updateHostSettings}
             onCreateRoom={session.createRoom}
             onJoinRoom={session.joinRoom}
             onStartLocalGame={session.startLocalGame}
