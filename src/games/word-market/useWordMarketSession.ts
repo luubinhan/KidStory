@@ -8,7 +8,11 @@ import type {
   PlayerId,
   PlayerView,
 } from "./types";
-import { createInitialGameState, reduceWordMarket } from "./lib/engine";
+import {
+  createInitialGameState,
+  getTradeIntentError,
+  reduceWordMarket,
+} from "./lib/engine";
 import {
   buildOnlineErrorDetails,
   createGuestTransport,
@@ -54,6 +58,7 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
   const [isLocalMode, setIsLocalMode] = useState(false);
   const [status, setStatus] = useState<ConnectionStatus>("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [tradeError, setTradeError] = useState<string | null>(null);
   const [onlineError, setOnlineError] = useState<OnlineErrorDetails | null>(
     null,
   );
@@ -95,6 +100,10 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
 
   const clearOnlineError = useCallback(() => {
     setOnlineError(null);
+  }, []);
+
+  const clearTradeError = useCallback(() => {
+    setTradeError(null);
   }, []);
 
   const reportOnlineError = useCallback((details: OnlineErrorDetails) => {
@@ -158,8 +167,43 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
       }
 
       if (msg.type === "INTENT" && authStateRef.current) {
-        const next = reduceWordMarket(authStateRef.current, "guest", msg.intent);
-        if (next !== authStateRef.current) {
+        const current = authStateRef.current;
+        if (
+          msg.intent.type === "PROPOSE_TRADE" ||
+          msg.intent.type === "RESPOND_TRADE"
+        ) {
+          const tradeErr = getTradeIntentError(current, "guest", msg.intent);
+          const next = reduceWordMarket(current, "guest", msg.intent);
+          if (tradeErr) {
+            if (next !== current) {
+              broadcastState(next);
+              setTradeError(tradeErr);
+            }
+            hostTransportRef.current?.sendToGuest({
+              type: "TRADE_ERROR",
+              message: tradeErr,
+            });
+            return;
+          }
+          if (next === current) {
+            hostTransportRef.current?.sendToGuest({
+              type: "TRADE_ERROR",
+              message: "Trade could not be completed. Please try again.",
+            });
+            return;
+          }
+          setTradeError(null);
+          const sent = broadcastState(next);
+          if (!sent) {
+            setTradeError(
+              "Trade was processed, but failed to sync to your opponent. Please check the connection.",
+            );
+          }
+          return;
+        }
+
+        const next = reduceWordMarket(current, "guest", msg.intent);
+        if (next !== current) {
           broadcastState(next);
           if (next.phase === "ended" || msg.intent.type === "CLAIM_MISSION") {
             playCelebrationSound();
@@ -181,9 +225,19 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
         if (prev?.phase !== "ended" && msg.view.phase === "ended") {
           playCelebrationSound();
         }
+        if (
+          msg.view.pendingTrade &&
+          prev?.pendingTrade?.id !== msg.view.pendingTrade.id
+        ) {
+          setTradeError(null);
+        }
         return msg.view;
       });
       setStatus("connected");
+      return;
+    }
+    if (msg.type === "TRADE_ERROR") {
+      setTradeError(msg.message);
       return;
     }
     if (msg.type === "ERROR") {
@@ -214,6 +268,7 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
       authStateRef.current = null;
       setView(null);
       setErrorMessage(null);
+      setTradeError(null);
       setOnlineError(null);
       setRole("host");
       setStatus("creating");
@@ -277,6 +332,7 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
       authStateRef.current = null;
       setView(null);
       setErrorMessage(null);
+      setTradeError(null);
       setOnlineError(null);
       setRole("guest");
       setStatus("joining");
@@ -325,6 +381,7 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
       setRole("host");
       setStatus("connected");
       setErrorMessage(null);
+      setTradeError(null);
       setOnlineError(null);
       setRoomCode("");
       setMyProfile(p1);
@@ -426,16 +483,39 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
 
   const sendIntent = useCallback(
     (intent: GameIntent) => {
+      const isTradeIntent =
+        intent.type === "PROPOSE_TRADE" || intent.type === "RESPOND_TRADE";
+      if (isTradeIntent) {
+        setTradeError(null);
+      }
+
       if (isLocalModeRef.current) {
         const current = authStateRef.current;
         if (!current) {
-          toast.error("Game session reset. Please start a new game.");
+          const msg = "Game session reset. Please start a new game.";
+          if (isTradeIntent) setTradeError(msg);
+          toast.error(msg);
           return;
         }
         const actorId: PlayerId =
           intent.type === "RESPOND_TRADE" && current.pendingTrade
             ? current.pendingTrade.to
             : current.currentTurn;
+        if (isTradeIntent) {
+          const tradeErr = getTradeIntentError(current, actorId, intent);
+          const next = reduceWordMarket(current, actorId, intent);
+          if (tradeErr) {
+            if (next !== current) broadcastState(next);
+            setTradeError(tradeErr);
+            return;
+          }
+          if (next === current) {
+            setTradeError("Trade could not be completed. Please try again.");
+            return;
+          }
+          broadcastState(next);
+          return;
+        }
         const next = reduceWordMarket(current, actorId, intent);
         if (next !== current) {
           broadcastState(next);
@@ -447,12 +527,35 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
       }
 
       if (role === "host") {
-        if (!authStateRef.current) {
-          toast.error("Game session reset. Please start a new game.");
+        const current = authStateRef.current;
+        if (!current) {
+          const msg = "Game session reset. Please start a new game.";
+          if (isTradeIntent) setTradeError(msg);
+          toast.error(msg);
           return;
         }
-        const next = reduceWordMarket(authStateRef.current, "host", intent);
-        if (next !== authStateRef.current) {
+        if (isTradeIntent) {
+          const tradeErr = getTradeIntentError(current, "host", intent);
+          const next = reduceWordMarket(current, "host", intent);
+          if (tradeErr) {
+            if (next !== current) broadcastState(next);
+            setTradeError(tradeErr);
+            return;
+          }
+          if (next === current) {
+            setTradeError("Trade could not be completed. Please try again.");
+            return;
+          }
+          const sent = broadcastState(next);
+          if (!sent) {
+            setTradeError(
+              "Trade was processed, but failed to sync to your opponent (connection not open).",
+            );
+          }
+          return;
+        }
+        const next = reduceWordMarket(current, "host", intent);
+        if (next !== current) {
           broadcastState(next);
           if (next.phase === "ended" || intent.type === "CLAIM_MISSION") {
             playCelebrationSound();
@@ -460,6 +563,11 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
         }
       } else if (role === "guest") {
         if (!guestTransportRef.current || !guestTransportRef.current.isConnected()) {
+          if (isTradeIntent) {
+            setTradeError(
+              "Disconnected from Host. Unable to send your trade action.",
+            );
+          }
           reportOnlineError(
             buildOnlineErrorDetails({
               title: "Connection Lost",
@@ -472,7 +580,15 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
           );
           return;
         }
-        guestTransportRef.current.sendToHost({ type: "INTENT", intent });
+        const sent = guestTransportRef.current.sendToHost({
+          type: "INTENT",
+          intent,
+        });
+        if (!sent && isTradeIntent) {
+          setTradeError(
+            "Failed to send trade action to Host. Please check your connection and try again.",
+          );
+        }
       }
     },
     [broadcastState, reportOnlineError, role, roomCode],
@@ -485,6 +601,7 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
     setRole(null);
     setStatus("idle");
     setErrorMessage(null);
+    setTradeError(null);
     setOnlineError(null);
     setOpponentProfile(null);
     setAuthState(null);
@@ -497,6 +614,8 @@ export function useWordMarketSession(initialRoomFromUrl: string | null) {
     isLocalMode,
     status,
     errorMessage,
+    tradeError,
+    clearTradeError,
     onlineError,
     clearOnlineError,
     roomCode,

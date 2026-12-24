@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { BOARD_SIZE } from "../data/boardSpaces";
 import { MISSION_CARD_MAP } from "../data/missionCards";
-import { createInitialGameState, getEffectiveCardPrice, reduceWordMarket } from "./engine";
+import {
+  createInitialGameState,
+  getEffectiveCardPrice,
+  getTradeIntentError,
+  reduceWordMarket,
+} from "./engine";
 
 function fixedRng(values: number[]): () => number {
   let idx = 0;
@@ -185,6 +190,46 @@ const blockedRequest = reduceWordMarket(peopleTradeReady, "host", {
   requestedCoins: 0,
 });
 assert.equal(blockedRequest.pendingTrade, null);
+
+// 7c. getTradeIntentError reports clear messages for invalid trade proposals and responses
+assert.ok(
+  getTradeIntentError(peopleTradeReady, "host", {
+    type: "PROPOSE_TRADE",
+    offeredCardIds: ["people-father"],
+    offeredCoins: 0,
+    requestedCardIds: ["store-hat"],
+    requestedCoins: 0,
+  }),
+);
+assert.ok(
+  getTradeIntentError(tradeReady, "host", {
+    type: "PROPOSE_TRADE",
+    offeredCardIds: [],
+    offeredCoins: 0,
+    requestedCardIds: [],
+    requestedCoins: 0,
+  }),
+);
+assert.equal(
+  getTradeIntentError(proposed, "guest", {
+    type: "RESPOND_TRADE",
+    accept: true,
+  }),
+  null,
+);
+const staleProposed = {
+  ...proposed,
+  players: {
+    ...proposed.players,
+    host: { ...proposed.players.host, wordCardIds: [] },
+  },
+};
+assert.ok(
+  getTradeIntentError(staleProposed, "guest", {
+    type: "RESPOND_TRADE",
+    accept: true,
+  }),
+);
 
 // 8. Completing 3 collection sets does NOT end the game; completing all missions wins
 const threeSetsNotWin = {

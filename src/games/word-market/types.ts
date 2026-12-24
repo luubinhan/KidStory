@@ -272,4 +272,5 @@ export type PeerMessage =
   | { type: "LOBBY_STATE"; hostName: string; hostAvatar: string }
   | { type: "INTENT"; intent: GameIntent }
   | { type: "VIEW"; view: PlayerView }
+  | { type: "TRADE_ERROR"; message: string }
   | { type: "ERROR"; message: string };

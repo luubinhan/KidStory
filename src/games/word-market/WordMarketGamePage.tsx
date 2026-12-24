@@ -193,6 +193,7 @@ export default function WordMarketGamePage() {
                     session.sendIntent({ type: "CLAIM_MISSION", missionId })
                   }
                   onOpenTrade={() => {
+                    session.clearTradeError();
                     setGiftExchangeMode(false);
                     setTradeComposerOpen(true);
                   }}
@@ -241,6 +242,7 @@ export default function WordMarketGamePage() {
                     session.sendIntent({ type: "CONFIRM_MODAL" })
                   }
                   onOpenGiftExchange={() => {
+                    session.clearTradeError();
                     setGiftExchangeMode(true);
                     setTradeComposerOpen(true);
                   }}
@@ -259,6 +261,8 @@ export default function WordMarketGamePage() {
               view={session.view}
               openComposer={tradeComposerOpen}
               isGiftExchange={giftExchangeMode}
+              tradeError={session.tradeError}
+              onClearTradeError={session.clearTradeError}
               onCloseComposer={() => {
                 setTradeComposerOpen(false);
                 setGiftExchangeMode(false);

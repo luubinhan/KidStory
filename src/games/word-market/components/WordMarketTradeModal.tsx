@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ArrowRightLeft, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AlertTriangle, ArrowRightLeft, X } from "lucide-react";
 import coinImg from "@/src/assets/coin.webp";
 import { cn } from "@/src/lib/utils";
 import { isTradeableWordCard, WORD_CARD_MAP } from "../data/wordCards";
@@ -10,6 +10,8 @@ type WordMarketTradeModalProps = {
   view: PlayerView;
   openComposer: boolean;
   isGiftExchange: boolean;
+  tradeError: string | null;
+  onClearTradeError: () => void;
   onCloseComposer: () => void;
   onProposeTrade: (payload: {
     offeredCardIds: string[];
@@ -21,10 +23,38 @@ type WordMarketTradeModalProps = {
   onRespondTrade: (accept: boolean) => void;
 };
 
+function TradeErrorBanner({
+  message,
+  onDismiss,
+}: {
+  message: string;
+  onDismiss: () => void;
+}) {
+  return (
+    <div
+      role="alert"
+      className="mb-4 flex items-start gap-2 rounded-2xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-left text-sm font-semibold text-rose-800"
+    >
+      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+      <span className="flex-1">{message}</span>
+      <button
+        type="button"
+        onClick={onDismiss}
+        aria-label="Dismiss trade error"
+        className="rounded-md p-0.5 text-rose-500 hover:bg-rose-100 hover:text-rose-700"
+      >
+        <X className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
+
 export function WordMarketTradeModal({
   view,
   openComposer,
   isGiftExchange,
+  tradeError,
+  onClearTradeError,
   onCloseComposer,
   onProposeTrade,
   onRespondTrade,
@@ -35,6 +65,21 @@ export function WordMarketTradeModal({
   const [requestedCoins, setRequestedCoins] = useState(0);
 
   const pending = view.pendingTrade;
+
+  useEffect(() => {
+    if (!openComposer) {
+      setOfferedCardIds([]);
+      setRequestedCardIds([]);
+      setOfferedCoins(0);
+      setRequestedCoins(0);
+    }
+  }, [openComposer]);
+
+  useEffect(() => {
+    if (openComposer && pending) {
+      onCloseComposer();
+    }
+  }, [openComposer, pending, onCloseComposer]);
 
   // Incoming trade modal for the recipient
   if (pending && pending.to === view.viewerId) {
@@ -47,6 +92,13 @@ export function WordMarketTradeModal({
               Trade Offer from {view.opponent.name}
             </h3>
           </div>
+
+          {tradeError && (
+            <TradeErrorBanner
+              message={tradeError}
+              onDismiss={onClearTradeError}
+            />
+          )}
 
           <div className="space-y-3 rounded-2xl bg-slate-50 p-4 text-sm">
             <div>
@@ -143,12 +195,56 @@ export function WordMarketTradeModal({
           <p className="mt-1 text-l text-slate-500">
             Waiting for {view.opponent.name} to accept or decline...
           </p>
+          {tradeError && (
+            <div className="mt-4">
+              <TradeErrorBanner
+                message={tradeError}
+                onDismiss={onClearTradeError}
+              />
+            </div>
+          )}
         </div>
       </div>
     );
   }
 
-  if (!openComposer) return null;
+  if (!openComposer) {
+    if (!tradeError) return null;
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+        <div className="w-full max-w-md rounded-3xl border-2 border-rose-300 bg-white p-6 shadow-2xl">
+          <div className="mb-3 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-rose-600" />
+              <h3 className="text-lg font-black text-slate-800">
+                Trade Error
+              </h3>
+            </div>
+            <button
+              type="button"
+              onClick={onClearTradeError}
+              aria-label="Close trade error"
+              className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          <p className="rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-sm font-semibold text-rose-800">
+            {tradeError}
+          </p>
+          <div className="mt-5 flex justify-end">
+            <button
+              type="button"
+              onClick={onClearTradeError}
+              className="rounded-xl bg-rose-600 px-5 py-2 text-sm font-extrabold text-white hover:bg-rose-700"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const myTradeableCardIds = view.me.wordCardIds.filter(isTradeableWordCard);
   const opponentTradeableCardIds =
@@ -166,6 +262,11 @@ export function WordMarketTradeModal({
     requestedCardIds.length > 0 ||
     requestedCoins > 0;
 
+  const handleCloseComposer = () => {
+    onClearTradeError();
+    onCloseComposer();
+  };
+
   const handleSend = () => {
     onProposeTrade({
       offeredCardIds,
@@ -174,11 +275,6 @@ export function WordMarketTradeModal({
       requestedCoins: isGiftExchange ? 0 : requestedCoins,
       isGiftExchange,
     });
-    setOfferedCardIds([]);
-    setRequestedCardIds([]);
-    setOfferedCoins(0);
-    setRequestedCoins(0);
-    onCloseComposer();
   };
 
   return (
@@ -190,12 +286,19 @@ export function WordMarketTradeModal({
           </h3>
           <button
             type="button"
-            onClick={onCloseComposer}
+            onClick={handleCloseComposer}
             className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
+
+        {tradeError && (
+          <TradeErrorBanner
+            message={tradeError}
+            onDismiss={onClearTradeError}
+          />
+        )}
 
         <div className="grid gap-4 sm:grid-cols-2">
           {/* Your Offer */}
@@ -318,7 +421,7 @@ export function WordMarketTradeModal({
         <div className="mt-5 flex justify-end gap-2">
           <button
             type="button"
-            onClick={onCloseComposer}
+            onClick={handleCloseComposer}
             className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-l font-bold text-slate-600 hover:bg-slate-50"
           >
             Cancel

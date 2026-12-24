@@ -219,6 +219,104 @@ function updatePlayer(
   };
 }
 
+export type TradeIntent = Extract<
+  GameIntent,
+  { type: "PROPOSE_TRADE" | "RESPOND_TRADE" }
+>;
+
+export function getTradeIntentError(
+  state: AuthoritativeGameState,
+  actorId: PlayerId,
+  intent: TradeIntent,
+): string | null {
+  if (state.phase === "ended") {
+    return "The game has already ended.";
+  }
+
+  if (intent.type === "RESPOND_TRADE") {
+    const trade = state.pendingTrade;
+    if (!trade) {
+      return "This trade offer is no longer active.";
+    }
+    if (trade.to !== actorId) {
+      return "Only the trade recipient can respond to this offer.";
+    }
+    if (!intent.accept) {
+      return null;
+    }
+
+    const fromPlayer = state.players[trade.from];
+    const toPlayer = state.players[trade.to];
+
+    if (trade.offeredCoins > fromPlayer.coins) {
+      return `Trade failed: ${fromPlayer.name} no longer has enough coins.`;
+    }
+    if (trade.requestedCoins > toPlayer.coins) {
+      return `Trade failed: ${toPlayer.name} no longer has enough coins.`;
+    }
+    if (
+      !trade.offeredCardIds.every(isTradeableWordCard) ||
+      !trade.requestedCardIds.every(isTradeableWordCard)
+    ) {
+      return "Trade failed: one or more cards cannot be traded.";
+    }
+    if (!hasAllCards(fromPlayer.wordCardIds, trade.offeredCardIds)) {
+      return `Trade failed: ${fromPlayer.name} no longer owns the offered word card(s).`;
+    }
+    if (!hasAllCards(toPlayer.wordCardIds, trade.requestedCardIds)) {
+      return `Trade failed: ${toPlayer.name} no longer owns the requested word card(s).`;
+    }
+    return null;
+  }
+
+  if (actorId !== state.currentTurn) {
+    return "Only the active turn player can propose a trade.";
+  }
+  if (state.pendingTrade) {
+    return "There is already a pending trade offer.";
+  }
+  if (state.phase !== "turn_roll" && state.phase !== "turn_manage") {
+    return "You can only propose a trade before rolling or after resolving your space.";
+  }
+
+  const me = state.players[actorId];
+  const oppId = otherPlayer(actorId);
+  const opp = state.players[oppId];
+
+  const offeredCoins = Math.max(0, Math.floor(intent.offeredCoins));
+  const requestedCoins = Math.max(0, Math.floor(intent.requestedCoins));
+
+  const hasSomething =
+    intent.offeredCardIds.length > 0 ||
+    offeredCoins > 0 ||
+    intent.requestedCardIds.length > 0 ||
+    requestedCoins > 0;
+  if (!hasSomething) {
+    return "Please select at least one word card or coin to trade.";
+  }
+
+  if (offeredCoins > me.coins) {
+    return "You do not have enough coins for this offer.";
+  }
+  if (requestedCoins > opp.coins) {
+    return `${opp.name} does not have enough coins for this request.`;
+  }
+  if (!intent.offeredCardIds.every(isTradeableWordCard)) {
+    return "One or more offered cards cannot be traded (People cards are non-tradeable).";
+  }
+  if (!intent.requestedCardIds.every(isTradeableWordCard)) {
+    return "One or more requested cards cannot be traded (People cards are non-tradeable).";
+  }
+  if (!hasAllCards(me.wordCardIds, intent.offeredCardIds)) {
+    return "You no longer own one or more of the offered word cards.";
+  }
+  if (!hasAllCards(opp.wordCardIds, intent.requestedCardIds)) {
+    return `${opp.name} no longer owns one or more of the requested word cards.`;
+  }
+
+  return null;
+}
+
 export function reduceWordMarket(
   state: AuthoritativeGameState,
   actorId: PlayerId,

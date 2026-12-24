@@ -49,7 +49,8 @@ export function WordMarketShopModal({
   const isMyTurn = view.currentTurn === view.viewerId;
   const meta = CATEGORY_META[offer.category];
   const isPeopleCategory = offer.category === "people";
-  const actionVerb = isPeopleCategory ? "Call" : "Buy";
+  const isPlaceCategory = offer.category === "place";
+  const actionVerb = isPeopleCategory ? "Call" : isPlaceCategory ? "Go to" : "Buy";
 
   const handleBuyCard = (cardId: string, canAfford: boolean) => {
     if (!canAfford) return;
